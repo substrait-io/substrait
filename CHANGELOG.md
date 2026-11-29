@@ -1,6 +1,12 @@
 Release Notes
 ---
 
+## [0.109.1](https://github.com/substrait-io/substrait/compare/v0.109.0...v0.109.1) (2026-11-29)
+
+### Bug Fixes
+
+* **grammar:** avoid Go identifier accessor collision ([#1346](https://github.com/substrait-io/substrait/issues/1346)) ([9143f2a](https://github.com/substrait-io/substrait/commit/9143f2a89af1efc4daa8180899c57be602d78da0))
+
 ## [0.109.0](https://github.com/substrait-io/substrait/compare/v0.108.0...v0.109.0) (2026-11-22)
 
 ### Features
