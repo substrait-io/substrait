@@ -45,11 +45,28 @@ There are three main types of arguments: value arguments, type arguments, and en
 
 | Property    | Description                                                   | Required                                                     |
 | ----------- | ------------------------------------------------------------- | ------------------------------------------------------------ |
-| Options     | List of valid string options for this argument                | Required                                                     |
+| Options     | List of member names, or map from member name to ordinal      | Required                                                     |
 | Name        | A human-readable name for this argument to help clarify use.  | Optional, defaults to a name based on position (e.g. `arg0`) |
 | Description | Additional description of this argument.                      | Optional                                                     |
 
 Explicit argument names must be unique within a function implementation.
+
+#### Binding an enumeration argument
+
+A call selects a member by name (`FunctionArgument.enum`, matched case-insensitively) or by unsigned 32-bit number (`FunctionArgument.enum_ordinal`). The number is local to the **argument of the selected function implementation**, not to the function name or extension as a whole. For a variadic argument, each repetition uses the same declaration.
+
+* With a list, the ordinal is the zero-based index: `options: [YEAR, MONTH, DAY]` assigns `0` to `YEAR`.
+* With a map, the values are the ordinals; gaps are allowed and key order has no meaning. Ordinals must be unique within the map, and its member names must be distinct under case-insensitive matching. In the example below, `0` selects `MONTH`.
+
+```yaml
+--8<-- "examples/extensions/enum_ordinals.yaml"
+```
+
+Producers may use an ordinal only when the producer and consumer can identify the **same immutable revision** of the extension definition, including on replay. One way to pin a revision is to publish it under a distinct, immutable extension URN. The plan's Substrait version is not an extension revision. If the revision is not pinned, send only the name. A separately identified revision may reorder a list or reuse a retired number: plans pinned to the earlier revision keep its meaning.
+
+Consumers must use `enum_ordinal` when present, including when it is zero. They must reject the invocation if they cannot resolve the pinned revision, the ordinal has no member, or the ordinal is supplied with a type or value argument. They must not fall back to the name on a lookup failure. When the ordinal is absent, the existing name binding is unchanged.
+
+For binary consumers that may not recognize the new field, producers emitting an ordinal must also write the equivalent name. Ordinal-only calls require a consumer that supports them. For older strict ProtoJSON or text-format readers, send only the name; an unknown field can be a parse error. Similarly, use the list form for YAML tooling that does not support maps.
 
 ## Options
 
@@ -82,7 +99,7 @@ Both enumeration arguments and options accept values from a fixed set of strings
 
 !!! warning "YAML keyword overlap"
 
-    In the YAML extension format, both enumeration arguments and function-level options use the keyword `options`. An enumeration argument appears inside `args` as `options: [VAL1, VAL2, ...]`, while a function-level option appears under a top-level `options` key with named sub-keys and a `values` list. Take care not to confuse the two when reading or writing extension YAML files.
+    In the YAML extension format, both enumeration arguments and function-level options use the keyword `options`. An enumeration argument declares its list or map inside `args`, while a function-level option appears under a top-level `options` key with named sub-keys and a `values` list. Take care not to confuse the two when reading or writing extension YAML files.
 
     ```yaml
     args:

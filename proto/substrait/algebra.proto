@@ -1060,10 +1060,19 @@ message NestedLoopJoinRel {
 // The argument of a function
 message FunctionArgument {
   oneof arg_type {
+    // Enum member name, matched case-insensitively when enum_ordinal is absent.
     string enum = 1;
     Type type = 2;
     Expression value = 3;
   }
+
+  // Selects a member of this argument's enum in the resolved extension
+  // definition. Zero is a valid ordinal. If present, use this field and
+  // ignore enum; reject an unknown ordinal or a missing definition revision.
+  // Producers targeting older binary readers must also set enum to the
+  // equivalent name. Only use ordinals with a pinned definition revision.
+  // Must not be set with type or value, or for a non-enum argument.
+  optional uint32 enum_ordinal = 4;
 }
 
 // A named, optional behavioral preference for a function call. Options allow
@@ -1369,8 +1378,7 @@ message Expression {
     //    the expression in that must yield a value of a type that a function
     //    overload is defined for.
     //  - Type arguments must be bound using FunctionArgument.type.
-    //  - Enum arguments must be bound using FunctionArgument.enum, with a
-    //    string that case-insensitively matches one of the allowed options.
+    //  - Enum arguments follow the name/ordinal binding rules in FunctionArgument.
     repeated FunctionArgument arguments = 4;
 
     // Optional behavioral preferences for the function call. Unlike
@@ -1408,8 +1416,7 @@ message Expression {
     //    overload is defined for.
     //  - Type arguments must be bound using FunctionArgument.type, and a
     //    function overload must be defined for that type.
-    //  - Enum arguments must be bound using FunctionArgument.enum, with a
-    //    string that case-insensitively matches one of the allowed options.
+    //  - Enum arguments follow the name/ordinal binding rules in FunctionArgument.
     repeated FunctionArgument arguments = 9;
 
     // Optional behavioral preferences for the function call. Unlike
@@ -1853,8 +1860,7 @@ message TableFunction {
   // including any variadic arguments:
   //  - Value arguments use FunctionArgument.value.
   //  - Type arguments use FunctionArgument.type.
-  //  - Enum arguments use FunctionArgument.enum, matching an allowed option
-  //    case-insensitively.
+  //  - Enum arguments follow the name/ordinal binding rules in FunctionArgument.
   repeated FunctionArgument arguments = 2;
 
   // Behavioral preferences following the options declared by the YAML
@@ -1948,8 +1954,7 @@ message AggregateFunction {
   //    overload is defined for.
   //  - Type arguments must be bound using FunctionArgument.type, and a
   //    function overload must be defined for that type.
-  //  - Enum arguments must be bound using FunctionArgument.enum, with a
-  //    string that case-insensitively matches one of the allowed options.
+  //  - Enum arguments follow the name/ordinal binding rules in FunctionArgument.
   repeated FunctionArgument arguments = 7;
 
   // Optional behavioral preferences for the function call. Unlike
