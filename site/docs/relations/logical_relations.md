@@ -524,7 +524,7 @@ If the referenced relation is a `RelRoot`, its field names are ignored.
 
 ### Reference-Local Output Example
 
-The shared read below emits `[region, id]`. The first reference reorders those columns to `[id, region]`, while the second emits only `[region]`.
+The shared read first emits [region, id], so each reference’s emit indexes that two-column output. The first reference uses [1, 0] to produce [id, region], while the second uses [0] to produce [region].
 
 ```proto
 --8<-- "examples/proto-textformat/reference_rel/per_reference_common.textproto"
