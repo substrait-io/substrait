@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+---
+urn: extension:org.example:date_parts_v1
+scalar_functions:
+  - name: extract
+    description: Extract a component from a date.
+    impls:
+      - args:
+          - name: component
+            options: {DAY: 30, MONTH: 0, YEAR: 10}
+          - value: date
+        return: i64

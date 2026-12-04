@@ -44,6 +44,27 @@ def test_validation_rejects_empty_messages():
 
 
 @pytest.mark.parametrize(
+    "fields, ordinal",
+    [
+        ({"enum": "MONTH"}, None),
+        ({"enum": "MONTH", "enum_ordinal": 0}, 0),
+        ({"enum_ordinal": 30}, 30),
+    ],
+)
+def test_enum_argument_wire_encodings(fields, ordinal):
+    argument = algebra_pb2.FunctionArgument(**fields)
+    restored = algebra_pb2.FunctionArgument.FromString(argument.SerializeToString())
+    assert restored.HasField("enum_ordinal") == (ordinal is not None)
+    if ordinal is not None:
+        assert restored.enum_ordinal == ordinal
+    if "enum" in fields:
+        assert restored.WhichOneof("arg_type") == "enum"
+        assert restored.enum == fields["enum"]
+    else:
+        assert restored.WhichOneof("arg_type") is None
+
+
+@pytest.mark.parametrize(
     "uuid_text",
     [
         "00112233-4455-6677-8899-aabbccddeeff",
