@@ -1586,7 +1586,9 @@ message Expression {
     }
 
     message MapKey {
-      // literal based reference to specific possible value in map.
+      // literal based reference to specific possible value in map. If the key
+      // appears more than once, the value of the first matching entry is
+      // returned.
       Literal map_key = 1;
 
       // Optional child segment
