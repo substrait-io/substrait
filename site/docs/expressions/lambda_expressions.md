@@ -28,10 +28,16 @@ A lambda expression consists of:
 
 The type of a lambda expression is a non-nullable `func` type. The parameters of the `func` are the parameters of the lambda. The return type of the `func` is:
 
-- The declared `output_type`, when present. The body must match it exactly, including nullability and type variations. This is a type assertion, not an implicit cast.
+- The declared `output_type`, when present. The body must match it exactly, including nullability and type variations. There is no implicit cast.
 - The body expression's type, otherwise.
 
-`output_type` is optional for inline lambdas and acyclic named lambdas. Every named lambda in a [definition dependency cycle](#recursive-named-lambdas) must declare it. Missing required declarations and mismatched body types are invalid.
+`output_type` is optional for inline lambdas and acyclic named lambdas. A validator must reject a missing required declaration or a mismatch between a declared return type and the derived body type. A consumer executing an already validated plan may use the declared signature without rechecking the body.
+
+To type-check `Plan.named_lambdas`:
+
+1. Index all definitions by anchor, recording their parameters and any declared return types. Find the [definition dependency cycles](#recursive-named-lambdas). Every member of a cycle must declare `output_type`, even if other members already declare it.
+2. Derive each body's type. At a named invocation, check the arguments against the target's parameters and use its return type. At a function-valued reference, use the non-nullable `func` type with those parameters and return type. If the target has no declaration, derive its return type from its body first.
+3. Check every declared `output_type` against the derived type of its own body, including bodies whose declarations were used in step 2.
 
 ## Parameter References
 
@@ -51,8 +57,6 @@ Lambda parameters are referenced within the lambda body using [`FieldReference`]
     ```
 
 To access a specific parameter, wrap `LambdaParameterReference` in a [`FieldReference`](field_references.md) and use `direct_reference` with `StructField` to specify which parameter (field 0 = first parameter, field 1 = second parameter, etc.).
-
-`steps_out` follows lexical nesting, not the recursive call stack.
 
 ### Simple Example
 
@@ -156,7 +160,7 @@ Named lambdas are closed over their parameters. Their bodies cannot reference re
 
 Named-lambda references may reference definitions that appear later in `Plan.named_lambdas`. Named lambdas support self-recursion and mutual recursion. A definition depends on every named lambda its body invokes or references as a function value, including itself. This includes references in nested expressions, higher-order function arguments, and unevaluated branches.
 
-Consumers apply the [type-derivation rules](#type-derivation) by establishing declared signatures before checking recursive bodies, without recursively expanding definitions. Recursion does not introduce recursive types.
+The [type-derivation rules](#type-derivation) use declared signatures to check recursive bodies without recursively expanding definitions.
 
 Consumers need not prove termination, and the specification imposes no recursion-depth limit. Consumers must report an error if their resource limits are exceeded, rather than truncate the computation or substitute a result. Consumers that do not support recursive named lambdas must reject plans that require them.
 
@@ -165,6 +169,8 @@ Consumers need not prove termination, and the specification imposes no recursion
 `Expression.NamedLambdaReference` denotes a function value without invoking the lambda. Its `lambda_reference` identifies a `lambda_anchor` in `Plan.named_lambdas`, using the same namespace as `LambdaInvocation.named_lambda`. Anchor 0 is valid.
 
 Dialects can enable named lambda references by including `NAMED_LAMBDA_REFERENCE` in `supported_expressions`. Direct calls to named lambdas require both `NAMED_LAMBDA_REFERENCE` and `LAMBDA_INVOCATION`; `LAMBDA_INVOCATION` alone supports only inline calls.
+
+To advertise support for dependency cycles, use the object form of `NAMED_LAMBDA_REFERENCE` with `supports_recursion: true`. This covers cycles through direct calls or function-valued references; it does not enable direct calls on its own. The shorthand, an object without the option, and an omitted or empty `supported_expressions` list do not advertise recursion.
 
 A named lambda reference has a non-nullable function type, with parameter and return types derived from the referenced lambda as described in [Lambda Type Derivation](#type-derivation).
 
@@ -197,6 +203,11 @@ Unlike a `LambdaInvocation`, which produces the result of a call, a `NamedLambda
 
     This plan defines factorial for non-negative `i32` arguments whose factorial fits in `i32`. The lambda declares a non-nullable `i32` result; `factorial(5)` produces 120.
 
+    ```text
+    factorial(n: i32) -> i32:
+        if n == 0 then 1 else n * factorial(n - 1)
+    ```
+
     ```protobuf
     --8<-- "examples/proto-textformat/named_lambda/factorial.textproto"
     ```
@@ -204,6 +215,14 @@ Unlike a `LambdaInvocation`, which produces the result of a call, a `NamedLambda
 === "Mutual recursion"
 
     This plan defines mutually recursive `is_even` and `is_odd` functions for non-negative `i32` arguments. Both declare non-nullable boolean results; `is_even(4)` returns true.
+
+    ```text
+    is_even(n: i32) -> bool:
+        if n == 0 then true else is_odd(n - 1)
+
+    is_odd(n: i32) -> bool:
+        if n == 0 then false else is_even(n - 1)
+    ```
 
     ```protobuf
     --8<-- "examples/proto-textformat/named_lambda/mutual_recursion.textproto"

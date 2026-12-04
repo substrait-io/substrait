@@ -1305,11 +1305,11 @@ message Expression {
     // with FieldReference.LambdaParameterReference as root_type.
     Expression body = 2;
 
-    // Optional declared return type. If present, the body type must match exactly,
-    // including nullability and type variations. Otherwise, derive it from the body.
-    // Required for every named lambda participating in a definition dependency cycle,
-    // including cycles through function-valued references. Declared signatures are
-    // used to type-check recursive bodies without recursively expanding definitions.
+    // Declared return type. Required for every named lambda in a dependency cycle,
+    // including cycles through function-valued references. If absent, derive the
+    // return type from the body. If present, a validator must check that the body
+    // type matches exactly, including nullability and type variations. Consumers
+    // executing a validated plan may use the declaration without rechecking it.
     Type output_type = 3;
   }
 
