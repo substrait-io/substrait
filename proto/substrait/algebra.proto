@@ -1587,7 +1587,7 @@ message Expression {
 
     message MapKey {
       // literal based reference to specific possible value in map. If the key
-      // appears more than once, the value of its first entry in the map is
+      // appears more than once, the value of its first listed entry is
       // returned.
       Literal map_key = 1;
 
