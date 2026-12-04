@@ -57,6 +57,7 @@ argument
     | stringArg
     | decimalArg
     | dateArg
+    | uuidArg
     | intervalYearArg
     | intervalDayArg
     | intervalCompoundArg
@@ -90,7 +91,14 @@ windowFuncTestCase
     ;
 
 windowFuncCall
-    : tableData funcName=identifier OParen windowFuncArgs? CParen Over frameRef=Identifier
+    : tableData funcName=windowFuncName OParen windowFuncArgs? CParen Over frameRef=Identifier
+    ;
+
+// Keep this wrapper so Go's generated rule accessor does not collide with the
+// Identifier token accessor. See https://github.com/antlr/antlr4/issues/4150
+// and https://github.com/antlr/antlr4/issues/4632.
+windowFuncName
+    : identifier
     ;
 
 windowResult
@@ -119,6 +127,7 @@ literal
     | numericLiteral
     | BooleanLiteral
     | StringLiteral
+    | UuidLiteral
     | DateLiteral
     | TimeLiteral
     | TimestampLiteral
@@ -183,6 +192,10 @@ stringArg
 
 dateArg
     : DateLiteral DoubleColon dateType
+    ;
+
+uuidArg
+    : UuidLiteral DoubleColon uuidType
     ;
 
 intervalYearArg
@@ -298,7 +311,7 @@ scalarType
   | binaryType                           #binary
   | dateType                             #date
   | intervalYearType                     #intervalYear
-  | UUID isnull=QMark?                   #uuid
+  | uuidType                             #uuid
   | userDefinedType                      #userDefined
   ;
 
@@ -328,6 +341,10 @@ floatType
 
 dateType
     : Date isnull=QMark?
+    ;
+
+uuidType
+    : UUID isnull=QMark?
     ;
 
 intervalYearType
