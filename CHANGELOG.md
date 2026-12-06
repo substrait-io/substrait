@@ -1,6 +1,13 @@
 Release Notes
 ---
 
+## [0.110.0](https://github.com/substrait-io/substrait/compare/v0.109.1...v0.110.0) (2026-12-06)
+
+### Features
+
+* add RelCommon to ReferenceRel ([#1340](https://github.com/substrait-io/substrait/issues/1340)) ([f7bbdba](https://github.com/substrait-io/substrait/commit/f7bbdba6eab1cba29d29294226840370645402b4))
+* **tests:** support UUID literals in function test cases ([#1331](https://github.com/substrait-io/substrait/issues/1331)) ([ee28b27](https://github.com/substrait-io/substrait/commit/ee28b270d6b5302d883cb4b9187397e907ffe5f3))
+
 ## [0.109.1](https://github.com/substrait-io/substrait/compare/v0.109.0...v0.109.1) (2026-11-29)
 
 ### Bug Fixes
