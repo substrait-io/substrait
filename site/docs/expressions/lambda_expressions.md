@@ -31,7 +31,7 @@ The type of a lambda expression is a non-nullable `func` type. The parameters of
 - The declared `output_type`, when present. The body must match it exactly, including nullability and type variations. There is no implicit cast.
 - The body expression's type, otherwise.
 
-`output_type` is optional for inline lambdas and acyclic named lambdas. A validator must reject a missing required declaration or a mismatch between a declared return type and the derived body type. A consumer executing an already validated plan may use the declared signature without rechecking the body.
+`output_type` is optional for inline lambdas and acyclic named lambdas. A validator must reject a missing required declaration or a mismatch between a declared return type and the derived body type.
 
 To type-check `Plan.named_lambdas`:
 
@@ -158,11 +158,9 @@ Named lambdas are closed over their parameters. Their bodies cannot reference re
 
 ### Recursive Named Lambdas
 
-Named-lambda references may reference definitions that appear later in `Plan.named_lambdas`. Named lambdas support self-recursion and mutual recursion. A definition depends on every named lambda its body invokes or references as a function value, including itself. This includes references in nested expressions, higher-order function arguments, and unevaluated branches.
+Named lambdas may refer to definitions that appear later in `Plan.named_lambdas`. They support self-recursion and mutual recursion. A definition depends on every named lambda its body invokes through `LambdaInvocation.named_lambda` or references through `NamedLambdaReference`, including itself. This includes references in nested expressions, higher-order function arguments, and unevaluated branches.
 
-The [type-derivation rules](#type-derivation) use declared signatures to check recursive bodies without recursively expanding definitions.
-
-Consumers need not prove termination, and the specification imposes no recursion-depth limit. Consumers must report an error if their resource limits are exceeded, rather than truncate the computation or substitute a result. Consumers that do not support recursive named lambdas must reject plans that require them.
+Consumers need not prove termination, and the specification imposes no recursion-depth limit. A consumer may abort evaluation when it reaches a resource limit, but must not return a truncated or substitute result as a successful evaluation. Consumers that do not support recursive named lambdas must reject plans that contain a definition dependency cycle.
 
 ### Named Lambda References
 
@@ -170,7 +168,7 @@ Consumers need not prove termination, and the specification imposes no recursion
 
 Dialects can enable named lambda references by including `NAMED_LAMBDA_REFERENCE` in `supported_expressions`. Direct calls to named lambdas require both `NAMED_LAMBDA_REFERENCE` and `LAMBDA_INVOCATION`; `LAMBDA_INVOCATION` alone supports only inline calls.
 
-To advertise support for dependency cycles, use the object form of `NAMED_LAMBDA_REFERENCE` with `supports_recursion: true`. This covers cycles through direct calls or function-valued references; it does not enable direct calls on its own. The shorthand, an object without the option, and an omitted or empty `supported_expressions` list do not advertise recursion.
+Set `supports_recursion: true` on a `NAMED_LAMBDA_REFERENCE` object to support cycles between named-lambda definitions, whether through calls or references. It defaults to false, even when `supported_expressions` is omitted or empty.
 
 A named lambda reference has a non-nullable function type, with parameter and return types derived from the referenced lambda as described in [Lambda Type Derivation](#type-derivation).
 
