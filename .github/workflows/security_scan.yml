@@ -50,7 +50,7 @@ jobs:
         # A full version on purpose: the floating v7 tag is no longer moved and
         # still points at v7.4.0, which installs grype v0.110.0 through the
         # installer on grype's main branch.
-        uses: anchore/scan-action@v7.4.2
+        uses: anchore/scan-action@v7.4.3
         with:
           # Alert locations are relative to this directory, so
           # /dev/bin/openssl means .pixi/envs/dev/bin/openssl.
