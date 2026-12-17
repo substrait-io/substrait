@@ -1995,4 +1995,9 @@ message AggregateFunction {
 // in case we refer to a RelRoot field names will be ignored
 message ReferenceRel {
   int32 subtree_ordinal = 1;
+
+  // Common properties for this reference, applied on top of the referenced
+  // relation's output. The referenced relation's own common properties still apply.
+  // See https://substrait.io/relations/logical_relations/#reference-operator.
+  RelCommon common = 2;
 }
