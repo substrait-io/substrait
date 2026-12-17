@@ -169,6 +169,8 @@ Outer references allow expressions inside a subquery to access records from an e
 
 `rel_reference` resolves the reference by referring to the binding relation via its plan-wide unique `RelCommon.rel_anchor`. The `rel_anchor` on the referenced relation must be set (>= 1) and unique across all relations in the plan.
 
+The referenced field is resolved against the input record of the binding relation, the same record that relation's own expressions are evaluated against.
+
 #### Coexistence rules
 
 Exactly one of `steps_out` or `rel_reference` must be set on each `OuterReference`. A single plan may contain outer references using different strategies (e.g., some using `steps_out` and others using `rel_reference`), as long as every individual reference is unambiguous. However, if any shared relation (via `ReferenceRel`) contains an unresolved outer reference, that reference **must** use `rel_reference`.
