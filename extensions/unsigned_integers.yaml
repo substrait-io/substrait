@@ -33,40 +33,64 @@ types:
 scalar_functions:
   -
     name: "add"
-    description: "Add two unsigned integer values."
+    description: "Add unsigned integer values."
     impls:
-      - args:
+      - description: >-
+          Add two or more u8 values from left to right. Every intermediate
+          result has type u8, and the overflow option applies to each addition.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u8
           - name: y
             value: u!u8
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u8
-      - args:
+      - description: >-
+          Add two or more u16 values from left to right. Every intermediate
+          result has type u16, and the overflow option applies to each addition.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u16
           - name: y
             value: u!u16
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u16
-      - args:
+      - description: >-
+          Add two or more u32 values from left to right. Every intermediate
+          result has type u32, and the overflow option applies to each addition.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u32
           - name: y
             value: u!u32
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u32
-      - args:
+      - description: >-
+          Add two or more u64 values from left to right. Every intermediate
+          result has type u64, and the overflow option applies to each addition.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u64
           - name: y
             value: u!u64
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
