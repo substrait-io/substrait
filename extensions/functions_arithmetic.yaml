@@ -287,18 +287,26 @@ scalar_functions:
   -
     name: "divide"
     description: >
-      Divide x by y. In the case of integer division, partial values are truncated (i.e. rounded towards 0).
+      Divide values. The following rules apply to each binary division.
+      In the case of integer division, partial values are truncated (i.e. rounded towards 0).
       The `on_division_by_zero` option governs behavior in cases where y is 0.  If the option is IEEE then
       the IEEE754 standard is followed: all values except +/-infinity return NaN and +/-infinity are unchanged.
       If the option is LIMIT then the result is +/-infinity in all cases.
       If either x or y are NaN then behavior will be governed by `on_domain_error`.
       If x and y are both +/-infinity, behavior will be governed by `on_domain_error`.
     impls:
-      - args:
+      - description: >-
+          Divide two or more i8 values from left to right. Every intermediate
+          result has type i8. Partial values are truncated towards zero,
+          and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: i8
           - name: y
             value: i8
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
@@ -307,11 +315,18 @@ scalar_functions:
           on_division_by_zero:
             values: [ "NULL", ERROR ]
         return: i8
-      - args:
+      - description: >-
+          Divide two or more i16 values from left to right. Every intermediate
+          result has type i16. Partial values are truncated towards zero,
+          and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: i16
           - name: y
             value: i16
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
@@ -320,11 +335,18 @@ scalar_functions:
           on_division_by_zero:
             values: [ "NULL", ERROR ]
         return: i16
-      - args:
+      - description: >-
+          Divide two or more i32 values from left to right. Every intermediate
+          result has type i32. Partial values are truncated towards zero,
+          and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: i32
           - name: y
             value: i32
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
@@ -333,11 +355,18 @@ scalar_functions:
           on_division_by_zero:
             values: [ "NULL", ERROR ]
         return: i32
-      - args:
+      - description: >-
+          Divide two or more i64 values from left to right. Every intermediate
+          result has type i64. Partial values are truncated towards zero,
+          and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: i64
           - name: y
             value: i64
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
@@ -346,11 +375,17 @@ scalar_functions:
           on_division_by_zero:
             values: [ "NULL", ERROR ]
         return: i64
-      - args:
+      - description: >-
+          Divide two or more fp32 values from left to right. Every intermediate
+          result has type fp32, and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: fp32
           - name: y
             value: fp32
+        variadic:
+          min: 1
         options:
           rounding:
             values: [ TIE_TO_EVEN, TIE_AWAY_FROM_ZERO, TRUNCATE, CEILING, FLOOR ]
@@ -359,11 +394,17 @@ scalar_functions:
           on_division_by_zero:
             values: [ IEEE, LIMIT, "NULL", ERROR ]
         return: fp32
-      - args:
+      - description: >-
+          Divide two or more fp64 values from left to right. Every intermediate
+          result has type fp64, and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: fp64
           - name: y
             value: fp64
+        variadic:
+          min: 1
         options:
           rounding:
             values: [ TIE_TO_EVEN, TIE_AWAY_FROM_ZERO, TRUNCATE, CEILING, FLOOR ]
