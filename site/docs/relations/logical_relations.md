@@ -121,6 +121,41 @@ Points to an [Iceberg metadata file](https://iceberg.apache.org/spec/#table-meta
     ```
 
 
+## Table Function Operator
+
+The table function operator invokes a [table function](../expressions/table_functions.md) and returns its generated rows. It is a leaf operator that consumes no inputs.
+
+The relation contains the `TableFunction` call in its `function` field.
+
+| Signature | Value |
+| --------- | ----- |
+| Inputs | 0 |
+| Outputs | 1 |
+| Property Maintenance | N/A (no inputs) |
+| Direct Output Order | Fields of the function's output struct, in positional order. |
+
+### Table Function Properties
+
+| Property | Description | Required |
+| -------- | ----------- | -------- |
+| Function | The `TableFunction` call to invoke. The call declares a concrete, non-nullable struct `schema`, even when its YAML implementation omits `schema`. | Required |
+
+The output fields may have optional name hints in `RelCommon.hint.output_names`; names are not part of the function's output type. Function arguments, options, and schema determination follow the [Table Functions](../expressions/table_functions.md) contract.
+
+### Example
+
+
+```protobuf
+--8<-- "examples/proto-textformat/table_function_rel/generate_series.textproto"
+```
+
+=== "TableFunctionRel Message"
+
+    ```proto
+%%% proto.algebra.TableFunctionRel %%%
+    ```
+
+
 ## Filter Operation
 
 The filter operator eliminates one or more records from the input data based on a boolean filter expression.
@@ -465,6 +500,10 @@ We could use the `ReferenceRel` to highlight the shared `A JOIN B` between the t
 One expressing `A JOIN B` (in position 0 in the plan), one using reference as follows: `ReferenceRel(0) JOIN C` and a third one
 doing `ReferenceRel(0) JOIN D`. This allows to avoid the redundancy of `A JOIN B`.
 
+Each reference can carry its own `RelCommon`, allowing different uses of the same shared subtree to have different emit mappings, hints, advanced extensions, and relation anchors. These common fields apply to the `ReferenceRel` itself; they do not modify the referenced relation or other references to it. Relation anchors follow the usual plan-wide uniqueness rules.
+
+If the referenced relation is a `RelRoot`, its field names are ignored.
+
 !!! note "Outer references in shared relations"
 
     When a shared relation contains an unresolved outer reference, the reference must use `rel_reference` instead of `steps_out`, because a `ReferenceRel` can be reached through multiple paths of different depths, making offset-based resolution ambiguous. See [Field References — Outer References](../expressions/field_references.md#outer-references) for details.
@@ -473,8 +512,8 @@ doing `ReferenceRel(0) JOIN D`. This allows to avoid the redundancy of `A JOIN B
 | -------------------- |---------------------------------------|
 | Inputs               | 1                                     |
 | Outputs              | 1                                     |
-| Property Maintenance | Maintains all properties of the input |
-| Direct Output Order  | Maintains order                       |
+| Property Maintenance | Maintains input properties, mapped by emit |
+| Direct Output Order  | The output order of the referenced relation, after its emit mapping |
 
 
 ### Reference Properties
@@ -482,6 +521,14 @@ doing `ReferenceRel(0) JOIN D`. This allows to avoid the redundancy of `A JOIN B
 | Property                    | Description                                                                    | Required                    |
 |-----------------------------|--------------------------------------------------------------------------------| --------------------------- |
 | Referred Rel                | A zero-indexed positional reference to a `Rel` defined within the same `Plan`. | Required                    |
+
+### Reference-Local Output Example
+
+The shared read first emits [region, id], so each reference’s emit indexes that two-column output. The first reference uses [1, 0] to produce [id, region], while the second uses [0] to produce [region].
+
+```proto
+--8<-- "examples/proto-textformat/reference_rel/per_reference_common.textproto"
+```
 
 === "ReferenceRel Message"
 
