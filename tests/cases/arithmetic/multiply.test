@@ -7,6 +7,34 @@ multiply(2::i16, -100::i16) = -200::i16
 multiply(300::i32, 200::i32) = 60000::i32
 multiply(80000::i64, -5000::i64) = -400000000::i64
 
+# variadic: Multiplication with three or more operands
+multiply(2::i8, 3::i8, 4::i8) = 24::i8
+multiply(-2::i8, 3::i8, -4::i8, 5::i8) = 120::i8
+multiply(2::i16, 3::i16, 4::i16, 5::i16) = 120::i16
+multiply(2::i32, 3::i32, 4::i32, 5::i32) = 120::i32
+multiply(2::i64, 3::i64, 4::i64, 5::i64) = 120::i64
+multiply(1.5::fp32, 2.0::fp32, 3.0::fp32) = 9.0::fp32
+multiply(1.5::fp32, 2.0::fp32, 3.0::fp32, 4.0::fp32) = 36.0::fp32
+multiply(1.5::fp64, 2.0::fp64, 3.0::fp64) = 9.0::fp64
+multiply(1.5::fp64, 2.0::fp64, 3.0::fp64, 4.0::fp64) = 36.0::fp64
+
+# null_input: Nulls propagate from fixed and variadic operands
+multiply(null::i8?, 2::i8, 3::i8) = null::i8?
+multiply(1::i8, null::i8?, 3::i8) = null::i8?
+multiply(1::i8, 2::i8, null::i8?) = null::i8?
+multiply(1::i8, 2::i8, 3::i8?) = 6::i8?
+multiply(1::i16, 2::i16, null::i16?) = null::i16?
+multiply(1::i32, 2::i32, null::i32?) = null::i32?
+multiply(1::i64, 2::i64, null::i64?) = null::i64?
+multiply(null::fp32?, 2.0::fp32, 3.0::fp32) = null::fp32?
+multiply(1.0::fp32, null::fp32?, 3.0::fp32) = null::fp32?
+multiply(1.0::fp32, 2.0::fp32, null::fp32?) = null::fp32?
+multiply(1.0::fp32, 2.0::fp32, 3.0::fp32?) = 6.0::fp32?
+multiply(null::fp64?, 2.0::fp64, 3.0::fp64) = null::fp64?
+multiply(1.0::fp64, null::fp64?, 3.0::fp64) = null::fp64?
+multiply(1.0::fp64, 2.0::fp64, null::fp64?) = null::fp64?
+multiply(1.0::fp64, 2.0::fp64, 3.0::fp64?) = 6.0::fp64?
+
 # overflow: Examples demonstrating overflow behavior
 multiply(13::i8, 10::i8) [overflow:ERROR] = <!ERROR>
 multiply(11::i16, 3000::i16) [overflow:ERROR] = <!ERROR>
@@ -16,9 +44,53 @@ multiply(13::i8, 10::i8) [overflow:SATURATE] = 127::i8
 multiply(-13::i8, -10::i8) [overflow:SATURATE] = -128::i8
 multiply(13::i8, 10::i8) [overflow:SILENT] = <!UNDEFINED>
 
+# variadic_overflow: Overflow applies to each left-to-right multiplication
+multiply(100::i8, 2::i8, -1::i8) [overflow:SATURATE] = -127::i8
+multiply(-100::i8, 2::i8, -1::i8) [overflow:SATURATE] = 127::i8
+multiply(100::i8, 2::i8, 0::i8) [overflow:ERROR] = <!ERROR>
+multiply(10::i8, 5::i8, 3::i8) [overflow:ERROR] = <!ERROR>
+multiply(0::i8, 100::i8, 2::i8) [overflow:ERROR] = 0::i8
+multiply(100::i8, 2::i8, 0::i8) [overflow:SILENT] = <!UNDEFINED>
+multiply(32740::i16, 2::i16, -1::i16) [overflow:SATURATE] = -32767::i16
+multiply(-32740::i16, 2::i16, -1::i16) [overflow:SATURATE] = 32767::i16
+multiply(32740::i16, 2::i16, 0::i16) [overflow:ERROR] = <!ERROR>
+multiply(10922::i16, 2::i16, 3::i16) [overflow:ERROR] = <!ERROR>
+multiply(0::i16, 32740::i16, 2::i16) [overflow:ERROR] = 0::i16
+multiply(32740::i16, 2::i16, 0::i16) [overflow:SILENT] = <!UNDEFINED>
+multiply(2147483620::i32, 2::i32, -1::i32) [overflow:SATURATE] = -2147483647::i32
+multiply(-2147483620::i32, 2::i32, -1::i32) [overflow:SATURATE] = 2147483647::i32
+multiply(2147483620::i32, 2::i32, 0::i32) [overflow:ERROR] = <!ERROR>
+multiply(715827882::i32, 2::i32, 3::i32) [overflow:ERROR] = <!ERROR>
+multiply(0::i32, 2147483620::i32, 2::i32) [overflow:ERROR] = 0::i32
+multiply(2147483620::i32, 2::i32, 0::i32) [overflow:SILENT] = <!UNDEFINED>
+multiply(9223372036854775780::i64, 2::i64, -1::i64) [overflow:SATURATE] = -9223372036854775807::i64
+multiply(-9223372036854775780::i64, 2::i64, -1::i64) [overflow:SATURATE] = 9223372036854775807::i64
+multiply(9223372036854775780::i64, 2::i64, 0::i64) [overflow:ERROR] = <!ERROR>
+multiply(3074457345618258602::i64, 2::i64, 3::i64) [overflow:ERROR] = <!ERROR>
+multiply(0::i64, 9223372036854775780::i64, 2::i64) [overflow:ERROR] = 0::i64
+multiply(9223372036854775780::i64, 2::i64, 0::i64) [overflow:SILENT] = <!UNDEFINED>
+
+# variadic_rounding: Rounding applies to each left-to-right multiplication
+multiply(1.25::fp32, 8388610.0::fp32, 1.5::fp32) [rounding:TIE_TO_EVEN] = 15728643.0::fp32
+multiply(1.25::fp32, 8388610.0::fp32, 1.5::fp32) [rounding:TIE_AWAY_FROM_ZERO] = 15728645.0::fp32
+multiply(1.25::fp32, 8388610.0::fp32, 1.5::fp32) [rounding:TRUNCATE] = 15728643.0::fp32
+multiply(1.25::fp32, 8388610.0::fp32, 1.5::fp32) [rounding:CEILING] = 15728645.0::fp32
+multiply(1.25::fp32, 8388610.0::fp32, 1.5::fp32) [rounding:FLOOR] = 15728643.0::fp32
+multiply(1.25::fp64, 4503599627370498.0::fp64, 1.5::fp64) [rounding:TIE_TO_EVEN] = 8444249301319683.0::fp64
+multiply(1.25::fp64, 4503599627370498.0::fp64, 1.5::fp64) [rounding:TIE_AWAY_FROM_ZERO] = 8444249301319685.0::fp64
+multiply(1.25::fp64, 4503599627370498.0::fp64, 1.5::fp64) [rounding:TRUNCATE] = 8444249301319683.0::fp64
+multiply(1.25::fp64, 4503599627370498.0::fp64, 1.5::fp64) [rounding:CEILING] = 8444249301319685.0::fp64
+multiply(1.25::fp64, 4503599627370498.0::fp64, 1.5::fp64) [rounding:FLOOR] = 8444249301319683.0::fp64
+
 # floating_exception: Examples demonstrating exceptional floating point cases
 multiply(1.5e+100::fp64, 1.5e+208::fp64) = inf::fp64
 multiply(1.5e+100::fp64, -1.5e+208::fp64) = -inf::fp64
+multiply(1e30::fp32, 1e30::fp32, 1e-30::fp32) [rounding:TIE_TO_EVEN] = inf::fp32
+multiply(1e-30::fp32, 1e-30::fp32, 1e30::fp32) [rounding:TIE_TO_EVEN] = 0.0::fp32
+multiply(inf::fp32, 0.0::fp32, 1.0::fp32) = nan::fp32
+multiply(1e200::fp64, 1e200::fp64, 1e-200::fp64) [rounding:TIE_TO_EVEN] = inf::fp64
+multiply(1e-200::fp64, 1e-200::fp64, 1e200::fp64) [rounding:TIE_TO_EVEN] = 0.0::fp64
+multiply(inf::fp64, 0.0::fp64, 1.0::fp64) = nan::fp64
 
 # types: Examples demonstrating behavior of different data types
 multiply(4.5::fp64, 2.5000007152557373046875::fp64) = 11.250003218650818::fp64
