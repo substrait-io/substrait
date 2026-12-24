@@ -19,3 +19,74 @@ subtract(-120::i8, 10::i8) [overflow:SILENT] = <!UNDEFINED>
 # floating_exception: Examples demonstrating exceptional floating point cases
 subtract(-1.5e+308::fp64, 1.5e+308::fp64) = -inf::fp64
 subtract(1.5e+308::fp64, -1.5e+308::fp64) = inf::fp64
+
+# variadic: Operations fold from left to right
+subtract(100::i8, 20::i8, 5::i8) = 75::i8
+subtract(100::i8, 20::i8, 5::i8, 10::i8) = 65::i8
+subtract(100::i16, 20::i16, 5::i16) = 75::i16
+subtract(100::i16, 20::i16, 5::i16, 10::i16) = 65::i16
+subtract(100::i32, 20::i32, 5::i32) = 75::i32
+subtract(100::i32, 20::i32, 5::i32, 10::i32) = 65::i32
+subtract(100::i64, 20::i64, 5::i64) = 75::i64
+subtract(100::i64, 20::i64, 5::i64, 10::i64) = 65::i64
+subtract(100.0::fp32, 20.0::fp32, 5.0::fp32) = 75.0::fp32
+subtract(100.0::fp32, 20.0::fp32, 5.0::fp32, 10.0::fp32) = 65.0::fp32
+subtract(100.0::fp64, 20.0::fp64, 5.0::fp64) = 75.0::fp64
+subtract(100.0::fp64, 20.0::fp64, 5.0::fp64, 10.0::fp64) = 65.0::fp64
+
+# variadic_null_input: Nulls propagate from fixed and repeated operands
+subtract(null::i8?, 2::i8, 3::i8) = null::i8?
+subtract(12::i8, null::i8?, 3::i8) = null::i8?
+subtract(12::i8, 2::i8, null::i8?) = null::i8?
+subtract(12::i8, 2::i8, 3::i8?) = 7::i8?
+subtract(12::i16, 2::i16, null::i16?) = null::i16?
+subtract(12::i32, 2::i32, null::i32?) = null::i32?
+subtract(12::i64, 2::i64, null::i64?) = null::i64?
+subtract(null::fp32?, 2.0::fp32, 3.0::fp32) = null::fp32?
+subtract(12.0::fp32, null::fp32?, 3.0::fp32) = null::fp32?
+subtract(12.0::fp32, 2.0::fp32, null::fp32?) = null::fp32?
+subtract(12.0::fp32, 2.0::fp32, 3.0::fp32?) = 7.0::fp32?
+subtract(null::fp64?, 2.0::fp64, 3.0::fp64) = null::fp64?
+subtract(12.0::fp64, null::fp64?, 3.0::fp64) = null::fp64?
+subtract(12.0::fp64, 2.0::fp64, null::fp64?) = null::fp64?
+subtract(12.0::fp64, 2.0::fp64, 3.0::fp64?) = 7.0::fp64?
+
+# variadic_overflow: Overflow behavior applies to every intermediate result
+subtract(-120::i8, 10::i8, -10::i8) [overflow:SATURATE] = -118::i8
+subtract(120::i8, -10::i8, 10::i8) [overflow:SATURATE] = 117::i8
+subtract(-120::i8, 10::i8, -10::i8) [overflow:ERROR] = <!ERROR>
+subtract(-120::i8, 5::i8, 10::i8) [overflow:ERROR] = <!ERROR>
+subtract(-120::i8, 10::i8, -10::i8) [overflow:SILENT] = <!UNDEFINED>
+subtract(-32760::i16, 10::i16, -10::i16) [overflow:SATURATE] = -32758::i16
+subtract(32760::i16, -10::i16, 10::i16) [overflow:SATURATE] = 32757::i16
+subtract(-32760::i16, 10::i16, -10::i16) [overflow:ERROR] = <!ERROR>
+subtract(-32760::i16, 5::i16, 10::i16) [overflow:ERROR] = <!ERROR>
+subtract(-32760::i16, 10::i16, -10::i16) [overflow:SILENT] = <!UNDEFINED>
+subtract(-2147483640::i32, 10::i32, -10::i32) [overflow:SATURATE] = -2147483638::i32
+subtract(2147483640::i32, -10::i32, 10::i32) [overflow:SATURATE] = 2147483637::i32
+subtract(-2147483640::i32, 10::i32, -10::i32) [overflow:ERROR] = <!ERROR>
+subtract(-2147483640::i32, 5::i32, 10::i32) [overflow:ERROR] = <!ERROR>
+subtract(-2147483640::i32, 10::i32, -10::i32) [overflow:SILENT] = <!UNDEFINED>
+subtract(-9223372036854775800::i64, 10::i64, -10::i64) [overflow:SATURATE] = -9223372036854775798::i64
+subtract(9223372036854775800::i64, -10::i64, 10::i64) [overflow:SATURATE] = 9223372036854775797::i64
+subtract(-9223372036854775800::i64, 10::i64, -10::i64) [overflow:ERROR] = <!ERROR>
+subtract(-9223372036854775800::i64, 5::i64, 10::i64) [overflow:ERROR] = <!ERROR>
+subtract(-9223372036854775800::i64, 10::i64, -10::i64) [overflow:SILENT] = <!UNDEFINED>
+
+# variadic_rounding: Rounding applies to every intermediate result
+subtract(16777216.0::fp32, -1.0::fp32, 16777214.0::fp32) [rounding:TIE_TO_EVEN] = 2::fp32
+subtract(16777216.0::fp32, -1.0::fp32, 16777214.0::fp32) [rounding:TIE_AWAY_FROM_ZERO] = 4::fp32
+subtract(16777216.0::fp32, -1.0::fp32, 16777214.0::fp32) [rounding:TRUNCATE] = 2::fp32
+subtract(16777216.0::fp32, -1.0::fp32, 16777214.0::fp32) [rounding:CEILING] = 4::fp32
+subtract(16777216.0::fp32, -1.0::fp32, 16777214.0::fp32) [rounding:FLOOR] = 2::fp32
+subtract(9007199254740992.0::fp64, -1.0::fp64, 9007199254740990.0::fp64) [rounding:TIE_TO_EVEN] = 2::fp64
+subtract(9007199254740992.0::fp64, -1.0::fp64, 9007199254740990.0::fp64) [rounding:TIE_AWAY_FROM_ZERO] = 4::fp64
+subtract(9007199254740992.0::fp64, -1.0::fp64, 9007199254740990.0::fp64) [rounding:TRUNCATE] = 2::fp64
+subtract(9007199254740992.0::fp64, -1.0::fp64, 9007199254740990.0::fp64) [rounding:CEILING] = 4::fp64
+subtract(9007199254740992.0::fp64, -1.0::fp64, 9007199254740990.0::fp64) [rounding:FLOOR] = 2::fp64
+
+# variadic_floating_exception: Intermediate overflow and underflow are preserved
+subtract(-3e38::fp32, 3e38::fp32, -3e38::fp32) [rounding:TIE_TO_EVEN] = -inf::fp32
+subtract(inf::fp32, inf::fp32, 1.0::fp32) = nan::fp32
+subtract(-1.5e308::fp64, 1.5e308::fp64, -1.5e308::fp64) [rounding:TIE_TO_EVEN] = -inf::fp64
+subtract(inf::fp64, inf::fp64, 1.0::fp64) = nan::fp64

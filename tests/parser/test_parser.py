@@ -526,7 +526,7 @@ corr(col0, col1) OVER f1 = (1, 1, 1, 1)::fp64?
 
 def test_parse_file_add():
     test_file = parse_one_file(get_test_path("cases/arithmetic/add.test"))
-    assert len(test_file.testcases) == 15
+    assert len(test_file.testcases) == 73
     assert test_file.testcases[0].func_name == "add"
     assert (
         test_file.testcases[0].base_uri == "extension:io.substrait:functions_arithmetic"

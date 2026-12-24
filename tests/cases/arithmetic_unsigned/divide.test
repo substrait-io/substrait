@@ -10,3 +10,50 @@ divide(('10000000000000000000')::u!u64, ('5000')::u!u64) = ('2000000000000000'):
 # division_by_zero: Examples demonstrating division by zero
 divide(('5')::u!u8, ('0')::u!u8) [on_division_by_zero:NULL] = null::u!u8?
 divide(('5')::u!u8, ('0')::u!u8) [on_division_by_zero:ERROR] = <!ERROR>
+
+# variadic: Operations fold from left to right
+divide(('100')::u!u8, ('10')::u!u8, ('2')::u!u8) = ('5')::u!u8
+divide(('120')::u!u8, ('2')::u!u8, ('3')::u!u8, ('4')::u!u8) = ('5')::u!u8
+divide(('255')::u!u8, ('255')::u!u8, ('255')::u!u8) = ('0')::u!u8
+divide(('100')::u!u16, ('10')::u!u16, ('2')::u!u16) = ('5')::u!u16
+divide(('120')::u!u16, ('2')::u!u16, ('3')::u!u16, ('4')::u!u16) = ('5')::u!u16
+divide(('65535')::u!u16, ('65535')::u!u16, ('65535')::u!u16) = ('0')::u!u16
+divide(('100')::u!u32, ('10')::u!u32, ('2')::u!u32) = ('5')::u!u32
+divide(('120')::u!u32, ('2')::u!u32, ('3')::u!u32, ('4')::u!u32) = ('5')::u!u32
+divide(('4294967295')::u!u32, ('4294967295')::u!u32, ('4294967295')::u!u32) = ('0')::u!u32
+divide(('100')::u!u64, ('10')::u!u64, ('2')::u!u64) = ('5')::u!u64
+divide(('120')::u!u64, ('2')::u!u64, ('3')::u!u64, ('4')::u!u64) = ('5')::u!u64
+divide(('18446744073709551615')::u!u64, ('18446744073709551615')::u!u64, ('18446744073709551615')::u!u64) = ('0')::u!u64
+
+# variadic_truncation: Integer quotients truncate towards zero at each step
+divide(('101')::u!u8, ('2')::u!u8, ('3')::u!u8) = ('16')::u!u8
+divide(('101')::u!u16, ('2')::u!u16, ('3')::u!u16) = ('16')::u!u16
+divide(('101')::u!u32, ('2')::u!u32, ('3')::u!u32) = ('16')::u!u32
+divide(('101')::u!u64, ('2')::u!u64, ('3')::u!u64) = ('16')::u!u64
+
+# variadic_null_input: Nulls propagate from fixed and repeated operands
+divide(null::u!u8?, ('2')::u!u8, ('3')::u!u8) = null::u!u8?
+divide(('12')::u!u8, null::u!u8?, ('3')::u!u8) = null::u!u8?
+divide(('12')::u!u8, ('2')::u!u8, null::u!u8?) = null::u!u8?
+divide(('12')::u!u8, ('2')::u!u8, ('3')::u!u8?) = ('2')::u!u8?
+divide(('12')::u!u16, ('2')::u!u16, null::u!u16?) = null::u!u16?
+divide(('12')::u!u32, ('2')::u!u32, null::u!u32?) = null::u!u32?
+divide(('12')::u!u64, ('2')::u!u64, null::u!u64?) = null::u!u64?
+
+# variadic_division_by_zero: Division by zero is handled at each step
+divide(('100')::u!u8, ('0')::u!u8, ('2')::u!u8) [on_division_by_zero:NULL] = null::u!u8?
+divide(('100')::u!u8, ('2')::u!u8, ('0')::u!u8) [on_division_by_zero:NULL] = null::u!u8?
+divide(('100')::u!u8, ('0')::u!u8, ('2')::u!u8) [on_division_by_zero:ERROR] = <!ERROR>
+divide(('0')::u!u8, ('2')::u!u8, ('0')::u!u8) [on_division_by_zero:ERROR] = <!ERROR>
+divide(('100')::u!u16, ('0')::u!u16, ('2')::u!u16) [on_division_by_zero:NULL] = null::u!u16?
+divide(('100')::u!u16, ('2')::u!u16, ('0')::u!u16) [on_division_by_zero:NULL] = null::u!u16?
+divide(('100')::u!u16, ('0')::u!u16, ('2')::u!u16) [on_division_by_zero:ERROR] = <!ERROR>
+divide(('0')::u!u16, ('2')::u!u16, ('0')::u!u16) [on_division_by_zero:ERROR] = <!ERROR>
+divide(('100')::u!u32, ('0')::u!u32, ('2')::u!u32) [on_division_by_zero:NULL] = null::u!u32?
+divide(('100')::u!u32, ('2')::u!u32, ('0')::u!u32) [on_division_by_zero:NULL] = null::u!u32?
+divide(('100')::u!u32, ('0')::u!u32, ('2')::u!u32) [on_division_by_zero:ERROR] = <!ERROR>
+divide(('0')::u!u32, ('2')::u!u32, ('0')::u!u32) [on_division_by_zero:ERROR] = <!ERROR>
+divide(('100')::u!u64, ('0')::u!u64, ('2')::u!u64) [on_division_by_zero:NULL] = null::u!u64?
+divide(('100')::u!u64, ('2')::u!u64, ('0')::u!u64) [on_division_by_zero:NULL] = null::u!u64?
+divide(('100')::u!u64, ('0')::u!u64, ('2')::u!u64) [on_division_by_zero:ERROR] = <!ERROR>
+divide(('0')::u!u64, ('2')::u!u64, ('0')::u!u64) [on_division_by_zero:ERROR] = <!ERROR>

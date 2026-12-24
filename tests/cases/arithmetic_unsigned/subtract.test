@@ -14,3 +14,40 @@ subtract(('0')::u!u32, ('1')::u!u32) [overflow:ERROR] = <!ERROR>
 subtract(('0')::u!u64, ('1')::u!u64) [overflow:ERROR] = <!ERROR>
 subtract(('0')::u!u8, ('1')::u!u8) [overflow:SATURATE] = ('0')::u!u8
 subtract(('0')::u!u8, ('1')::u!u8) [overflow:SILENT] = <!UNDEFINED>
+
+# variadic: Operations fold from left to right
+subtract(('100')::u!u8, ('20')::u!u8, ('5')::u!u8) = ('75')::u!u8
+subtract(('100')::u!u8, ('20')::u!u8, ('5')::u!u8, ('10')::u!u8) = ('65')::u!u8
+subtract(('100')::u!u16, ('20')::u!u16, ('5')::u!u16) = ('75')::u!u16
+subtract(('100')::u!u16, ('20')::u!u16, ('5')::u!u16, ('10')::u!u16) = ('65')::u!u16
+subtract(('100')::u!u32, ('20')::u!u32, ('5')::u!u32) = ('75')::u!u32
+subtract(('100')::u!u32, ('20')::u!u32, ('5')::u!u32, ('10')::u!u32) = ('65')::u!u32
+subtract(('100')::u!u64, ('20')::u!u64, ('5')::u!u64) = ('75')::u!u64
+subtract(('100')::u!u64, ('20')::u!u64, ('5')::u!u64, ('10')::u!u64) = ('65')::u!u64
+
+# variadic_null_input: Nulls propagate from fixed and repeated operands
+subtract(null::u!u8?, ('2')::u!u8, ('3')::u!u8) = null::u!u8?
+subtract(('12')::u!u8, null::u!u8?, ('3')::u!u8) = null::u!u8?
+subtract(('12')::u!u8, ('2')::u!u8, null::u!u8?) = null::u!u8?
+subtract(('12')::u!u8, ('2')::u!u8, ('3')::u!u8?) = ('7')::u!u8?
+subtract(('12')::u!u16, ('2')::u!u16, null::u!u16?) = null::u!u16?
+subtract(('12')::u!u32, ('2')::u!u32, null::u!u32?) = null::u!u32?
+subtract(('12')::u!u64, ('2')::u!u64, null::u!u64?) = null::u!u64?
+
+# variadic_overflow: Overflow behavior applies to every intermediate result
+subtract(('0')::u!u8, ('1')::u!u8, ('1')::u!u8) [overflow:SATURATE] = ('0')::u!u8
+subtract(('0')::u!u8, ('1')::u!u8, ('1')::u!u8) [overflow:ERROR] = <!ERROR>
+subtract(('1')::u!u8, ('1')::u!u8, ('1')::u!u8) [overflow:ERROR] = <!ERROR>
+subtract(('0')::u!u8, ('1')::u!u8, ('1')::u!u8) [overflow:SILENT] = <!UNDEFINED>
+subtract(('0')::u!u16, ('1')::u!u16, ('1')::u!u16) [overflow:SATURATE] = ('0')::u!u16
+subtract(('0')::u!u16, ('1')::u!u16, ('1')::u!u16) [overflow:ERROR] = <!ERROR>
+subtract(('1')::u!u16, ('1')::u!u16, ('1')::u!u16) [overflow:ERROR] = <!ERROR>
+subtract(('0')::u!u16, ('1')::u!u16, ('1')::u!u16) [overflow:SILENT] = <!UNDEFINED>
+subtract(('0')::u!u32, ('1')::u!u32, ('1')::u!u32) [overflow:SATURATE] = ('0')::u!u32
+subtract(('0')::u!u32, ('1')::u!u32, ('1')::u!u32) [overflow:ERROR] = <!ERROR>
+subtract(('1')::u!u32, ('1')::u!u32, ('1')::u!u32) [overflow:ERROR] = <!ERROR>
+subtract(('0')::u!u32, ('1')::u!u32, ('1')::u!u32) [overflow:SILENT] = <!UNDEFINED>
+subtract(('0')::u!u64, ('1')::u!u64, ('1')::u!u64) [overflow:SATURATE] = ('0')::u!u64
+subtract(('0')::u!u64, ('1')::u!u64, ('1')::u!u64) [overflow:ERROR] = <!ERROR>
+subtract(('1')::u!u64, ('1')::u!u64, ('1')::u!u64) [overflow:ERROR] = <!ERROR>
+subtract(('0')::u!u64, ('1')::u!u64, ('1')::u!u64) [overflow:SILENT] = <!UNDEFINED>
