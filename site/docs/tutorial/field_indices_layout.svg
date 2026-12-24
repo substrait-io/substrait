@@ -149,7 +149,7 @@
         <text x="20" y="145" font-size="12">Substrait</text>
         <text y="160" font-size="12" dy="0" class="code">
           <tspan x="20" dy="0">sum(multiply(</tspan>
-          <tspan x="40" dy="1.2em">cast(decimal(10, 2), <tspan font-weight="bold">field(1)</tspan>),</tspan>
+          <tspan x="40" dy="1.2em">cast(decimal(10, 0), <tspan font-weight="bold">field(1)</tspan>),</tspan>
           <tspan x="40" dy="1.2em" font-weight="bold">field(3)</tspan>
           <tspan x="20" dy="1.2em">))</tspan>
         </text>
