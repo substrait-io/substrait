@@ -373,3 +373,16 @@ def test_extension_yaml_argument_names_are_unique():
                         )
 
     assert failures == [], "\n".join(failures)
+
+
+def test_extension_yaml_explicit_enum_assignments_are_unambiguous():
+    for path in extension_yaml_files():
+        for function, impl in iter_function_impls(load_extension(path)):
+            for index, arg in enumerate(impl.get("args") or []):
+                options = arg.get("options")
+                if isinstance(options, dict):
+                    context = f"{path}: {function['name']} argument {index}: {options}"
+                    assert len(set(options.values())) == len(options), context
+                    assert len({name.casefold() for name in options}) == len(options), (
+                        context
+                    )

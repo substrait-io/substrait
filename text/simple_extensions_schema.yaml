@@ -126,7 +126,14 @@ $defs:
       description:
         type: string
       options:
-        $ref: "#/$defs/enum_options"
+        oneOf:
+          - $ref: "#/$defs/enum_options" # Ordinals are zero-based list indices.
+          - type: object # Enum member name to ordinal; values must be distinct.
+            minProperties: 1
+            additionalProperties:
+              type: integer
+              minimum: 0
+              maximum: 4294967295
   value_arg:
     type: object
     required: [value]
