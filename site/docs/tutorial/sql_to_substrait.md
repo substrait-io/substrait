@@ -97,7 +97,7 @@ tables. In Substrait, each type is a distinct message, which at a minimum
 contains a field for nullability. For example, a string field looks like:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:string-type"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:string-type"
 ```
 
 Nullability is an enum not a boolean, since Substrait allows
@@ -108,7 +108,7 @@ Other types such as `VarChar` and `Decimal` have other parameters. For example,
 our `orders.price` column will be represented as:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:decimal-type"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:decimal-type"
 ```
 
 Finally, there are nested compound types such as structs and list types that
@@ -116,7 +116,7 @@ have other types as parameters. For example, the `products.categories` column
 is a list of strings, so can be represented as:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:list-type"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:list-type"
 ```
 
 To know what parameters each type can take, refer to the Protobuf definitions in
@@ -127,7 +127,7 @@ combination of a struct type containing all the columns and a list of column
 names. For the `orders` table, this will look like:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:orders-schema"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:orders-schema"
 ```
 
 Here, `names` is the names of all fields. In nested schemas, this includes the
@@ -137,7 +137,7 @@ and `year_created`) right after. And because it's depth first, these subfields
 appear before `product_name`. The full schema looks like:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:products-schema"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:products-schema"
 ```
 
 ## Expressions
@@ -164,7 +164,7 @@ field reference `categories`, a literal string `"Computers"`, and two functions-
 The field reference for `categories` is represented by:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:categories-reference"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:categories-reference"
 ```
 
 Whereas SQL references field by names, Substrait always references fields
@@ -180,7 +180,7 @@ to the second field of `products`.
 `"Computers"` will be translated to a literal expression:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:computer-literal"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:computer-literal"
 ```
 
 Both `IS NULL` and `INDEX_IN` will be scalar function expressions. Available
@@ -195,7 +195,7 @@ and `INDEX_IN` is defined as `index_in` function in
 First, the expression for `INDEX_IN("Computers", categories)` is:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:index-in"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:index-in"
 ```
 
 `function_reference` will be explained later in the plans section. For now,
@@ -214,7 +214,7 @@ To create the final expression, we just need to wrap this in another scalar
 function expression for `IS NULL`.
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:filter-expression"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:filter-expression"
 ```
 
 To see what other types of expressions are available and what fields they take,
@@ -250,7 +250,7 @@ The `base_schema` contains the schema we defined earlier, while `named_table`
 identifies the table. For reading the `orders` table, the relation looks like:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:orders-read"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:orders-read"
 ```
 
 Read relations are leaf nodes. Leaf nodes don't depend on any other node for data
@@ -262,7 +262,7 @@ The filter node will also take a `condition` field, which will just be the
 expression we constructed earlier.
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:filter"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:filter"
 ```
 
 The join relation will take two inputs. In the `left` field will be the read
@@ -278,7 +278,7 @@ Both product IDs are required, so `equal` returns a required boolean. The
 following excerpt shows the join condition and type:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:join-condition"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:join-condition"
 ```
 
 The final aggregation declares two `grouping_expressions`, for `product_id` and
@@ -308,7 +308,7 @@ the root relation. The following excerpt contains the grouping definitions and
 measure, with the aggregate's join input omitted:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:aggregation"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:aggregation"
 ```
 
 ## Field indices
@@ -374,7 +374,7 @@ relation.
 For our final column order, we set the aggregate relation's `common.emit`:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:emit"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:emit"
 ```
 
 ## Plans
@@ -387,14 +387,14 @@ declarations at this level.
 The `version` field identifies the Substrait version used by the plan:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:version"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:version"
 ```
 
 The `execution_behavior` field declares how often execution context variables
 are evaluated. This plan evaluates them once per execution:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:execution-behavior"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:execution-behavior"
 ```
 
 The `relations` field contains the plan's relation trees. Our query has one
@@ -407,7 +407,7 @@ depth-first ordering as [`NamedStruct`](../types/named_structs.md) names. The
 names correspond to the column order after `emit`:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:root-names"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:root-names"
 ```
 
 For extensions, we need to provide `extension_urns` with the URN identifiers of the
@@ -425,7 +425,7 @@ In our query, we used:
 So first we can create the three extension URNs:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:extension-urns"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:extension-urns"
 ```
 
 Then we can create the extensions. Each declaration uses a full
@@ -433,11 +433,11 @@ Then we can create the extensions. Each declaration uses a full
 `multiply:dec_dec`, to identify an implementation within its extension:
 
 ```protobuf
---8<-- "examples/proto-textformat/plan/final_plan.textproto:extensions"
+--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:extensions"
 ```
 
 Once we've added our extensions, the plan is complete. The full plan is available
-in [protobuf text format](https://github.com/substrait-io/substrait/blob/main/site/examples/proto-textformat/plan/final_plan.textproto).
+in [protobuf text format](https://github.com/substrait-io/substrait/blob/main/site/examples/proto-textformat/plan/tutorial_plan.textproto).
 
 
 ## Next steps
