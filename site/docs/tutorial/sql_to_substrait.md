@@ -949,8 +949,8 @@ Then we can create the extensions:
 ]
 ```
 
-Once we've added our extensions, the plan is complete. Our plan outputted in
-full is: [final_plan.json](./final_plan.json).
+Once we've added our extensions, the plan is complete. The full plan is available
+in [protobuf text format](https://github.com/substrait-io/substrait/blob/main/site/examples/proto-textformat/plan/final_plan.textproto).
 
 
 ## Next steps
@@ -958,12 +958,10 @@ full is: [final_plan.json](./final_plan.json).
 **Validate and introspect plans using
 [substrait-validator](https://github.com/substrait-io/substrait-validator)**.
 Amongst other things, this tool can show what the current schema and column
-indices are at each point in the plan. Try downloading the final plan JSON above
-and generating an HTML report on the plan with:
-
-```sh
-substrait-validator final_plan.json --out-file output.html
-```
+indices are at each point in the plan. Check its
+[version compatibility matrix](https://github.com/substrait-io/substrait-validator#substrait-version-support)
+before use. Protobuf text plans must first be converted to a supported input
+format, such as binary protobuf or JSON.
 
 <!-- TODO: Link to helpful tools as next steps.
      https://github.com/substrait-io/substrait/issues/392 -->

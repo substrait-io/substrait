@@ -1,0 +1,170 @@
+# SQL tutorial plan.
+#
+# message Plan
+
+version { minor_number: 20 producer: "validator-test" }
+extension_urns { extension_urn_anchor: 1 urn: "extension:io.substrait:functions_set" }
+extension_urns { extension_urn_anchor: 2 urn: "extension:io.substrait:functions_comparison" }
+extension_urns {
+  extension_urn_anchor: 3
+  urn: "extension:io.substrait:functions_arithmetic_decimal"
+}
+extensions { extension_function { extension_urn_reference: 1 function_anchor: 1 name: "index_in" } }
+extensions { extension_function { extension_urn_reference: 2 function_anchor: 2 name: "is_null" } }
+extensions { extension_function { extension_urn_reference: 2 function_anchor: 3 name: "equal" } }
+extensions { extension_function { extension_urn_reference: 3 function_anchor: 4 name: "sum" } }
+extensions { extension_function { extension_urn_reference: 3 function_anchor: 5 name: "multiply" } }
+relations {
+  root {
+    input {
+      aggregate {
+        common { emit { output_mapping: 1 output_mapping: 0 output_mapping: 2 } }
+        input {
+          join {
+            left {
+              read {
+                base_schema {
+                  names: "product_id"
+                  names: "quantity"
+                  names: "order_date"
+                  names: "price"
+                  struct {
+                    types { i64 { nullability: NULLABILITY_REQUIRED } }
+                    types { i32 { nullability: NULLABILITY_REQUIRED } }
+                    types { date { nullability: NULLABILITY_REQUIRED } }
+                    types { decimal { scale: 2 precision: 10 nullability: NULLABILITY_NULLABLE } }
+                    nullability: NULLABILITY_REQUIRED
+                  }
+                }
+                named_table { names: "orders" }
+              }
+            }
+            right {
+              filter {
+                input {
+                  read {
+                    base_schema {
+                      names: "product_id"
+                      names: "categories"
+                      names: "details"
+                      names: "manufacturer"
+                      names: "year_created"
+                      names: "product_name"
+                      struct {
+                        types { i64 { nullability: NULLABILITY_REQUIRED } }
+                        types {
+                          list {
+                            type { string { nullability: NULLABILITY_REQUIRED } }
+                            nullability: NULLABILITY_REQUIRED
+                          }
+                        }
+                        types {
+                          struct {
+                            types { string { nullability: NULLABILITY_NULLABLE } }
+                            types { i32 { nullability: NULLABILITY_NULLABLE } }
+                            nullability: NULLABILITY_NULLABLE
+                          }
+                        }
+                        types { string { nullability: NULLABILITY_NULLABLE } }
+                        nullability: NULLABILITY_REQUIRED
+                      }
+                    }
+                    named_table { names: "products" }
+                  }
+                }
+                condition {
+                  scalar_function {
+                    function_reference: 2
+                    arguments {
+                      value {
+                        scalar_function {
+                          function_reference: 1
+                          arguments { value { literal { string: "Computers" } } }
+                          arguments {
+                            value {
+                              selection {
+                                direct_reference { struct_field { field: 1 } }
+                                root_reference {}
+                              }
+                            }
+                          }
+                          output_type { i64 { nullability: NULLABILITY_NULLABLE } }
+                        }
+                      }
+                    }
+                    output_type { bool { nullability: NULLABILITY_REQUIRED } }
+                  }
+                }
+              }
+            }
+            expression {
+              scalar_function {
+                function_reference: 3
+                arguments {
+                  value { selection { direct_reference { struct_field { } } root_reference { } } }
+                }
+                arguments {
+                  value {
+                    selection { direct_reference { struct_field { field: 4 } } root_reference { } }
+                  }
+                }
+                output_type { bool { nullability: NULLABILITY_NULLABLE } }
+              }
+            }
+            type: JOIN_TYPE_INNER
+          }
+        }
+        groupings {
+          grouping_expressions {
+            selection { direct_reference { struct_field { } } root_reference { } }
+          }
+          grouping_expressions {
+            selection { direct_reference { struct_field { field: 7 } } root_reference { } }
+          }
+        }
+        measures {
+          measure {
+            function_reference: 4
+            arguments {
+              value {
+                scalar_function {
+                  function_reference: 5
+                  arguments {
+                    value {
+                      cast {
+                        type {
+                          decimal { scale: 2 precision: 10 nullability: NULLABILITY_REQUIRED }
+                        }
+                        input {
+                          selection {
+                            direct_reference { struct_field { field: 1 } }
+                            root_reference {}
+                          }
+                        }
+                      }
+                    }
+                  }
+                  arguments {
+                    value {
+                      selection {
+                        direct_reference { struct_field { field: 3 } }
+                        root_reference {}
+                      }
+                    }
+                  }
+                  output_type {
+                    decimal { scale: 2 precision: 38 nullability: NULLABILITY_NULLABLE }
+                  }
+                }
+              }
+            }
+            output_type { decimal { scale: 2 precision: 38 nullability: NULLABILITY_NULLABLE } }
+          }
+        }
+      }
+    }
+    names: "product_name"
+    names: "product_id"
+    names: "sales"
+  }
+}
