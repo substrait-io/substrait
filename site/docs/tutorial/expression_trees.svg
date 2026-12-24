@@ -11,7 +11,7 @@
   <g transform="translate(20, 20)">
     <text x="305" y="15" font-size="20" text-anchor="middle" font-weight="bold">
       <tspan fill="rebeccapurple">INDEX_IN(</tspan>
-      <tspan fill="forestgreen">"Computers"</tspan>,
+      <tspan fill="forestgreen">'Computers'</tspan>,
       <tspan fill="steelblue">categories</tspan>
       <tspan fill="rebeccapurple">)</tspan>
       <tspan fill="rebeccapurple">IS NULL</tspan>
@@ -38,7 +38,7 @@
       <rect width="180" height="30" x="0" y="0" class="node" fill="#eee" />
       <rect width="80" height="30" x="0" y="0" class="node" fill="forestgreen" />
       <text class="node light" x="40" y="20">Literal</text>
-      <text class="node" x="130" y="20">"Computers"</text>
+      <text class="node" x="130" y="20">'Computers'</text>
     </g>
 
     <g transform="translate(325, 200)">

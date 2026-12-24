@@ -61,12 +61,12 @@
         <text font-size="12">Condition</text>
         <text font-size="12" x="20" y="20">SQL fragment</text>
         <text x="20" y="35" font-size="12" dy="0" class="code">
-          INDEX_IN("Computers", <tspan font-weight="bold">categories</tspan>) IS NULL
+          INDEX_IN('Computers', <tspan font-weight="bold">categories</tspan>) IS NULL
         </text>
 
         <text x="20" y="55" font-size="12">(Pseudo) Substrait</text>
         <text x="20" y="70" font-size="12" dy="0" class="code">
-          is_null(index_in("Computers", <tspan font-weight="bold">field(1)</tspan>))
+          is_null(index_in('Computers', <tspan font-weight="bold">field(1)</tspan>))
         </text>
       </g>
       <path d="M 250 160 c 0 0, 0 0, 0 20" class="edge" fill="transparent"/>

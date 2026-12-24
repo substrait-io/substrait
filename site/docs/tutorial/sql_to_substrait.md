@@ -69,14 +69,14 @@ INNER JOIN
 ON
   orders.product_id = products.product_id
 WHERE
-  -- categories does not contain "Computers"
+  -- categories does not contain 'Computers'
   INDEX_IN('Computers', categories) IS NULL
 GROUP BY
   orders.product_id,
   product_name
 ```
 
-The query asks the question: For products that aren't in the `"Computers"`
+The query asks the question: For products that aren't in the `'Computers'`
 category, how much has each product generated in sales?
 
 However, Substrait doesn't correspond to SQL as much as it does to logical plans.
@@ -86,7 +86,7 @@ So to be less ambiguous, the plan we are aiming for looks like:
 |-+ Aggregate({sales = sum(quantity * price)}, group_by=(product_id, product_name))
   |-+ InnerJoin(on=orders.product_id = products.product_id)
     |- ReadTable(orders)
-    |-+ Filter(INDEX_IN("Computers", categories) IS NULL)
+    |-+ Filter(INDEX_IN('Computers', categories) IS NULL)
       |- ReadTable(products)
 ```
 
@@ -155,8 +155,8 @@ Since some expressions such as functions can contain other expressions,
 expressions can be represented as a tree. Literal values and field references
 typically are the leaf nodes.
 
-For the expression `INDEX_IN("Computers", categories) IS NULL`, we have a
-field reference `categories`, a literal string `"Computers"`, and two functions---
+For the expression `INDEX_IN('Computers', categories) IS NULL`, we have a
+field reference `categories`, a literal string `'Computers'`, and two functions---
 `INDEX_IN` and `IS NULL`.
 
 ![](expression_trees.svg)
@@ -177,7 +177,7 @@ to the second field of `products`.
     Protobuf may not serialize fields with integer type and value 0, since 0 is the default.
     So `struct_field {}` is equivalent to `struct_field { field: 0 }`.
 
-`"Computers"` will be translated to a literal expression:
+`'Computers'` will be translated to a literal expression:
 
 ```protobuf
 --8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:computer-literal"
@@ -192,7 +192,7 @@ in
 and `INDEX_IN` is defined as `index_in` function in
 [functions_set.yaml](https://github.com/substrait-io/substrait/blob/main/extensions/functions_set.yaml#:~:text=%2D-,name%3A%20%22index_in%22,-description%3A%20%3E).
 
-First, the expression for `INDEX_IN("Computers", categories)` is:
+First, the expression for `INDEX_IN('Computers', categories)` is:
 
 ```protobuf
 --8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:index-in"
@@ -237,7 +237,7 @@ take two inputs, with field names `left` and `right`. The diagram above shows
 how these inputs are nested within the join and aggregate relations.
 
 For our plan, we need to define the read relations for each table, a filter
-relation to exclude the `"Computers"` category from the `products` table, a
+relation to exclude the `'Computers'` category from the `products` table, a
 join relation to perform the inner join, and finally an aggregate relation
 to compute the total sales.
 
