@@ -438,6 +438,8 @@ def schema() -> dict:
         [{"expression": "LAMBDA_INVOCATION"}],
         ["NAMED_LAMBDA_REFERENCE"],
         [{"expression": "NAMED_LAMBDA_REFERENCE"}],
+        [{"expression": "NAMED_LAMBDA_REFERENCE", "supports_recursion": True}],
+        [{"expression": "NAMED_LAMBDA_REFERENCE", "supports_recursion": False}],
         ["LAMBDA_INVOCATION", "NAMED_LAMBDA_REFERENCE"],
         [
             {"expression": "LAMBDA_INVOCATION"},
@@ -454,6 +456,8 @@ def schema() -> dict:
         "invocation-object",
         "reference-shorthand",
         "reference-object",
+        "recursive-reference",
+        "acyclic-reference",
         "both-shorthand",
         "both-object",
         "reference-object-mixed",
@@ -466,6 +470,22 @@ def test_lambda_dialect_declarations(schema: dict, supported_expressions):
     if supported_expressions is not None:
         dialect["supported_expressions"] = supported_expressions
     Draft202012Validator(schema).validate(dialect)
+
+
+@pytest.mark.parametrize(
+    "expression, value",
+    [("NAMED_LAMBDA_REFERENCE", "true"), ("LAMBDA_INVOCATION", True)],
+)
+def test_invalid_recursion_declaration(
+    schema: dict, expression: str, value: str | bool
+):
+    dialect = {
+        "supported_expressions": [
+            {"expression": expression, "supports_recursion": value}
+        ]
+    }
+    with pytest.raises(ValidationError):
+        Draft202012Validator(schema).validate(dialect)
 
 
 @pytest.mark.parametrize("lambda_types", [["INLINE"], ["NAMED"], ["INLINE", "NAMED"]])
