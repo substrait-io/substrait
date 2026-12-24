@@ -17,19 +17,19 @@
     <g transform="translate(0, 40)">
       <rect width="67.5" height="30" x="0" y="0" class="node" fill="rebeccapurple" />
       <text class="node light" x="33.75" y="20">Read</text>
-      <path d="M 67.5 15 L 100 15" class="edge" fill="transparent"/>
+      <path d="M 67.5 15 C 120 15, 130 55, 200 55" class="edge" fill="transparent"/>
     </g>
 
     <g transform="translate(0, 120)">
       <rect width="67.5" height="30" x="0" y="0" class="node" fill="rebeccapurple"/>
       <text class="node light" x="33.75" y="20">Read</text>
-      <path d="M 67.5 15 C 120 15, 130 -25, 200 -25" class="edge" fill="transparent"/>
+      <path d="M 67.5 15 L 100 15" class="edge" fill="transparent"/>
     </g>
 
-    <g transform="translate(110, 40)">
+    <g transform="translate(110, 120)">
       <rect width="67.5" height="30" x="0" y="0" class="node" fill="steelblue"/>
       <text class="node light" x="33.75" y="20">Filter</text>
-      <path d="M 67.5 15 C 90 15, 70 55, 90 55" class="edge" fill="transparent"/>
+      <path d="M 67.5 15 C 90 15, 70 -25, 90 -25" class="edge" fill="transparent"/>
     </g>
 
     <g transform="translate(210, 80)">
@@ -50,10 +50,10 @@
     <text x="0" y="40" font-size="15" dy="0">
         <tspan x="0" dy=".6em" fill="darkgoldenrod">Aggregate(</tspan>
         <tspan x="20" dy="1.2em" fill="forestgreen">Join(</tspan>
+        <tspan x="40" dy="1.2em" fill="rebeccapurple">Read(orders),</tspan>
         <tspan x="40" dy="1.2em" fill="steelblue">Filter(</tspan>
-        <tspan x="60" dy="1.2em" fill="rebeccapurple">Read(...)</tspan>
-        <tspan x="40" dy="1.2em" fill="steelblue">),</tspan>
-        <tspan x="40" dy="1.2em" fill="rebeccapurple">Read(...)</tspan>
+        <tspan x="60" dy="1.2em" fill="rebeccapurple">Read(products)</tspan>
+        <tspan x="40" dy="1.2em" fill="steelblue">)</tspan>
         <tspan x="20" dy="1.2em" fill="forestgreen">)</tspan>
         <tspan x="0" dy="1.2em" fill="darkgoldenrod">)</tspan>
     </text>
