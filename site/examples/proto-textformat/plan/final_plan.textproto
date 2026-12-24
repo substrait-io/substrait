@@ -2,18 +2,26 @@
 #
 # message Plan
 
-version { minor_number: 20 producer: "validator-test" }
+version { minor_number: 110 producer: "substrait-tutorial" }
 extension_urns { extension_urn_anchor: 1 urn: "extension:io.substrait:functions_set" }
 extension_urns { extension_urn_anchor: 2 urn: "extension:io.substrait:functions_comparison" }
 extension_urns {
   extension_urn_anchor: 3
   urn: "extension:io.substrait:functions_arithmetic_decimal"
 }
-extensions { extension_function { extension_urn_reference: 1 function_anchor: 1 name: "index_in" } }
-extensions { extension_function { extension_urn_reference: 2 function_anchor: 2 name: "is_null" } }
-extensions { extension_function { extension_urn_reference: 2 function_anchor: 3 name: "equal" } }
-extensions { extension_function { extension_urn_reference: 3 function_anchor: 4 name: "sum" } }
-extensions { extension_function { extension_urn_reference: 3 function_anchor: 5 name: "multiply" } }
+extensions {
+  extension_function { extension_urn_reference: 1 function_anchor: 1 name: "index_in:any_list" }
+}
+extensions {
+  extension_function { extension_urn_reference: 2 function_anchor: 2 name: "is_null:any" }
+}
+extensions {
+  extension_function { extension_urn_reference: 2 function_anchor: 3 name: "equal:any_any" }
+}
+extensions { extension_function { extension_urn_reference: 3 function_anchor: 4 name: "sum:dec" } }
+extensions {
+  extension_function { extension_urn_reference: 3 function_anchor: 5 name: "multiply:dec_dec" }
+}
 relations {
   root {
     input {
@@ -108,20 +116,19 @@ relations {
                     selection { direct_reference { struct_field { field: 4 } } root_reference { } }
                   }
                 }
-                output_type { bool { nullability: NULLABILITY_NULLABLE } }
+                output_type { bool { nullability: NULLABILITY_REQUIRED } }
               }
             }
             type: JOIN_TYPE_INNER
           }
         }
-        groupings {
-          grouping_expressions {
-            selection { direct_reference { struct_field { } } root_reference { } }
-          }
-          grouping_expressions {
-            selection { direct_reference { struct_field { field: 7 } } root_reference { } }
-          }
+        grouping_expressions {
+          selection { direct_reference { struct_field { field: 0 } } root_reference { } }
         }
+        grouping_expressions {
+          selection { direct_reference { struct_field { field: 7 } } root_reference { } }
+        }
+        groupings { expression_references: 0 expression_references: 1 }
         measures {
           measure {
             function_reference: 4
@@ -133,7 +140,7 @@ relations {
                     value {
                       cast {
                         type {
-                          decimal { scale: 2 precision: 10 nullability: NULLABILITY_REQUIRED }
+                          decimal { scale: 0 precision: 10 nullability: NULLABILITY_REQUIRED }
                         }
                         input {
                           selection {
@@ -141,6 +148,7 @@ relations {
                             root_reference {}
                           }
                         }
+                        failure_behavior: FAILURE_BEHAVIOR_THROW_EXCEPTION
                       }
                     }
                   }
@@ -153,12 +161,13 @@ relations {
                     }
                   }
                   output_type {
-                    decimal { scale: 2 precision: 38 nullability: NULLABILITY_NULLABLE }
+                    decimal { scale: 2 precision: 21 nullability: NULLABILITY_NULLABLE }
                   }
                 }
               }
             }
             output_type { decimal { scale: 2 precision: 38 nullability: NULLABILITY_NULLABLE } }
+            phase: AGGREGATION_PHASE_INITIAL_TO_RESULT
           }
         }
       }
@@ -168,3 +177,4 @@ relations {
     names: "sales"
   }
 }
+execution_behavior { variable_eval_mode: VARIABLE_EVALUATION_MODE_PER_PLAN }
