@@ -104,8 +104,8 @@ dev = { features = ["dev"] }
 dev = [
   "antlr4-python3-runtime>=4.13.2,<5",
   "editorconfig-checker>=3.11.1,<4",
-  "ruff>=0.17.6,<1",
-  "protobuf==7.36.2",
+  "ruff>=0.17.7,<1",
+  "protobuf==7.37.0",
   "pytest>=9.2.0,<10",
   "pyyaml>=6.0.4,<7",
   "mdutils>=1.8.1,<2",
