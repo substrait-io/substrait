@@ -1,6 +1,16 @@
 Release Notes
 ---
 
+## [0.111.0](https://github.com/substrait-io/substrait/compare/v0.110.0...v0.111.0) (2026-12-27)
+
+### ⚠ BREAKING CHANGES
+
+* **extensions:** divide:dec_dec computed output precision incorrectly
+
+### Bug Fixes
+
+* **extensions:** correct decimal division return precision computation ([#1274](https://github.com/substrait-io/substrait/issues/1274)) ([7780f71](https://github.com/substrait-io/substrait/commit/7780f71c8063da4fe1bc706cb2d064acc0a958fd))
+
 ## [0.110.0](https://github.com/substrait-io/substrait/compare/v0.109.1...v0.110.0) (2026-12-06)
 
 ### Features
