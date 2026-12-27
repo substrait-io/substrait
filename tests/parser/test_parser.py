@@ -800,8 +800,7 @@ def test_parse_various_scalar_func_argument_types(input_func_test):
             count_star() = 1::fp64""",
         "((20, 20), (-3, -3), (1, 1), (10,10), (5,5)) corr(col0::fp32, col1::fp32) = 1::fp64",
         """DEFINE t1(fp32, fp32) = ((20, -20), (-3, 3), (1, -1), (10, -10), (5, -5))
-corr(t1.col0, t1.col1) = -11::fp64
-        """,
+corr(t1.col0, t1.col1) = -1::fp64""",
     ],
 )
 def test_parse_various_aggregate_scalar_func_argument_types(input_func_test):
@@ -815,58 +814,134 @@ def test_parse_various_aggregate_scalar_func_argument_types(input_func_test):
     assert len(test_file.testcases) == 1
 
 
-def test_nullable_types():
-    valid_cases = [
+@pytest.mark.parametrize(
+    "input_func_test, expected_literals",
+    [
         # Integer types
-        "add(1::i8?, 2::i8?) = 3::i8?",
-        "add(1::i16?, 2::i32?) = 3::i64?",
+        ("add(1::i8?, 2::i8?) = 3::i8?", [("1", "i8?"), ("2", "i8?"), ("3", "i8?")]),
+        (
+            "add(1::i16?, 2::i32?) = 3::i64?",
+            [("1", "i16?"), ("2", "i32?"), ("3", "i64?")],
+        ),
         # Float types
-        "add(1.0::fp32?, 2.0::fp64?) = 3.0::fp64?",
+        (
+            "add(1.0::fp32?, 2.0::fp64?) = 3.0::fp64?",
+            [("1.0", "fp32?"), ("2.0", "fp64?"), ("3.0", "fp64?")],
+        ),
         # Decimal
-        "add(1.5::dec?, 2.5::dec?) = 4.0::dec?",
+        (
+            "add(1.5::dec?, 2.5::dec?) = 4.0::dec?",
+            [("1.5", "dec?"), ("2.5", "dec?"), ("4.0", "dec?")],
+        ),
         # List
-        "concat([1, 2]::List?<i8>, [3]::List?<i8>) = [1, 2, 3]::List?<i8>",
+        (
+            "concat([1, 2]::List?<i8>, [3]::List?<i8>) = [1, 2, 3]::List?<i8>",
+            [
+                (["1", "2"], "List?<i8>"),
+                (["3"], "List?<i8>"),
+                (["1", "2", "3"], "List?<i8>"),
+            ],
+        ),
         # Date and time types
-        "lt(2020-01-01::date?, 2020-01-02::date?) = true::bool",
-        "lt(12:00:00::pt?<6>, 13:00:00::pt?<6>) = true::bool",
-        "lt(2020-01-01T12:00:00::pts?<6>, 2020-01-02T12:00:00::pts?<6>) = true::bool",
-        "lt(2020-01-01T12:00:00+00:00::ptstz?<6>, 2020-01-02T12:00:00+00:00::ptstz?<6>) = true::bool",
+        (
+            "lt(2020-01-01::date?, 2020-01-02::date?) = true::bool",
+            [("2020-01-01", "date?"), ("2020-01-02", "date?"), ("true", "bool")],
+        ),
+        (
+            "lt(12:00:00::pt?<6>, 13:00:00::pt?<6>) = true::bool",
+            [("12:00:00", "pt?<6>"), ("13:00:00", "pt?<6>"), ("true", "bool")],
+        ),
+        (
+            "lt(2020-01-01T12:00:00::pts?<6>, 2020-01-02T12:00:00::pts?<6>) = true::bool",
+            [
+                ("2020-01-01T12:00:00", "pts?<6>"),
+                ("2020-01-02T12:00:00", "pts?<6>"),
+                ("true", "bool"),
+            ],
+        ),
+        (
+            "lt(2020-01-01T12:00:00+00:00::ptstz?<6>, 2020-01-02T12:00:00+00:00::ptstz?<6>) = true::bool",
+            [
+                ("2020-01-01T12:00:00+00:00", "ptstz?<6>"),
+                ("2020-01-02T12:00:00+00:00", "ptstz?<6>"),
+                ("true", "bool"),
+            ],
+        ),
         # Interval types
-        "lt(P1Y::iyear?, P2Y::iyear?) = true::bool",
-        "lt(P1D::iday?, P2D::iday?) = true::bool",
+        (
+            "lt(P1Y::iyear?, P2Y::iyear?) = true::bool",
+            [("P1Y", "iyear?"), ("P2Y", "iyear?"), ("true", "bool")],
+        ),
+        (
+            "lt(P1D::iday?, P2D::iday?) = true::bool",
+            [("P1D", "iday?"), ("P2D", "iday?"), ("true", "bool")],
+        ),
         # Precision time types
-        "lt(12:00:00.123::pt?<3>, 13:00:00.456::pt?<3>) = true::bool",
-        "lt(2020-01-01T12:00:00.123::pts?<3>, 2020-01-02T12:00:00.456::pts?<3>) = true::bool",
-        "lt(2020-01-01T12:00:00.123+00:00::ptstz?<3>, 2020-01-02T12:00:00.456+00:00::ptstz?<3>) = true::bool",
-    ]
+        (
+            "lt(12:00:00.123::pt?<3>, 13:00:00.456::pt?<3>) = true::bool",
+            [("12:00:00.123", "pt?<3>"), ("13:00:00.456", "pt?<3>"), ("true", "bool")],
+        ),
+        (
+            "lt(2020-01-01T12:00:00.123::pts?<3>, 2020-01-02T12:00:00.456::pts?<3>) = true::bool",
+            [
+                ("2020-01-01T12:00:00.123", "pts?<3>"),
+                ("2020-01-02T12:00:00.456", "pts?<3>"),
+                ("true", "bool"),
+            ],
+        ),
+        (
+            "lt(2020-01-01T12:00:00.123+00:00::ptstz?<3>, 2020-01-02T12:00:00.456+00:00::ptstz?<3>) = true::bool",
+            [
+                ("2020-01-01T12:00:00.123+00:00", "ptstz?<3>"),
+                ("2020-01-02T12:00:00.456+00:00", "ptstz?<3>"),
+                ("true", "bool"),
+            ],
+        ),
+    ],
+)
+def test_nullable_types(input_func_test, expected_literals):
     header = (
         make_scalar_header("v1.0", "extension:io.substrait:functions_arithmetic")
         + "# basic\n"
     )
-    for case in valid_cases:
-        test_file = parse_string(header + case + "\n")
-        assert len(test_file.testcases) == 1
+    test_file = parse_string(header + input_func_test + "\n")
+    assert len(test_file.testcases) == 1
+    testcase = test_file.testcases[0]
+    assert [*testcase.args, testcase.result] == [
+        CaseLiteral(value, type_str, nullable="?" in type_str)
+        for value, type_str in expected_literals
+    ]
 
 
-def test_double_nullable_rejected():
+@pytest.mark.parametrize(
+    "input_func_test, column",
+    [
+        ("add([1, 2]::List?<i8>?, [3]::List?<i8>) = [1]::List?<i8>", 21),
+        ("add(1.5::dec??, 2.5::dec?) = 4.0::dec?", 13),
+        ("add('abc'::fchar?<3>?, 'def'::fchar?<3>) = 'abcdef'::fchar?<6>", 20),
+        ("add('abc'::vchar?<10>?, 'def'::vchar?<10>) = 'abcdef'::vchar?<10>", 21),
+        ("add('abc'::fbin?<3>?, 'def'::fbin?<3>) = 'abcdef'::fbin?<6>", 19),
+        ("add(P1D::iday??, P2D::iday?) = P3D::iday?", 14),
+        ("add(12:00:00::pt?<3>?, 13:00:00::pt?<3>) = 01:00:00::pt?<3>", 20),
+        (
+            "add(2020-01-01T12:00:00::pts?<3>?, 2020-01-02T12:00:00::pts?<3>) = 1::i64",
+            32,
+        ),
+        (
+            "add(2020-01-01T12:00:00+00:00::ptstz?<3>?, 2020-01-02T12:00:00+00:00::ptstz?<3>) = 1::i64",
+            40,
+        ),
+    ],
+)
+def test_double_nullable_rejected(input_func_test, column):
     """Verify that double-nullable syntax (e.g., Type??) is rejected by the parser."""
-    invalid_cases = [
-        "add([1, 2]::List?<i8>?, [3]::List?<i8>) = [1]::List?<i8>",
-        "add(1.5::dec??, 2.5::dec?) = 4.0::dec?",
-        "add('a23':fchar<3?>, '123456789'::fchar<9?>) = 4.0::dec?",
-        "add('abc'::fchar?<3>?, 'def'::fchar?<3>) = 'abcdef'::fchar?<6>",
-        "add('abc'::vchar?<10>?, 'def'::vchar?<10>) = 'abcdef'::vchar?<10>",
-        "add('abc'::fbin?<3>?, 'def'::fbin?<3>) = 'abcdef'::fbin?<6>",
-        "add(P1D::iday??, P2D::iday?) = P3D::iday?",
-        "add(12:00:00::pt?<3>?, 13:00:00::pt?<3>) = 01:00:00::pt?<3>",
-        "add(2020-01-01T12:00:00::pts?<3>?, 2020-01-02T12:00:00::pts?<3>) = 1::i64",
-        "add(2020-01-01T12:00:00+00:00::ptstz?<3>?, 2020-01-02T12:00:00+00:00::ptstz?<3>) = 1::i64",
-    ]
     header = (
         make_scalar_header("v1.0", "extension:io.substrait:functions_arithmetic")
         + "# basic\n"
     )
-    for case in invalid_cases:
-        with pytest.raises(ParseError) as pm:
-            parse_string(header + case + "\n")
-        assert "?" in str(pm.value), f"Expected parse error about '?' for: {case}"
+    with pytest.raises(ParseError) as pm:
+        parse_string(header + input_func_test + "\n")
+    assert (
+        f"Syntax error at line 5, column {column}: mismatched input '?' expecting ')'"
+        in str(pm.value)
+    )
