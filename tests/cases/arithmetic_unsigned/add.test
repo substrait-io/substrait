@@ -7,6 +7,22 @@ add(('50000')::u!u16, ('10000')::u!u16) = ('60000')::u!u16
 add(('3000000000')::u!u32, ('1000000000')::u!u32) = ('4000000000')::u!u32
 add(('10000000000000000000')::u!u64, ('1000000000000000000')::u!u64) = ('11000000000000000000')::u!u64
 
+# variadic: Addition with three or more operands
+add(('100')::u!u8, ('50')::u!u8, ('25')::u!u8) = ('175')::u!u8
+add(('100')::u!u8, ('50')::u!u8, ('25')::u!u8, ('25')::u!u8) = ('200')::u!u8
+add(('10')::u!u16, ('20')::u!u16, ('30')::u!u16) = ('60')::u!u16
+add(('10')::u!u32, ('20')::u!u32, ('30')::u!u32) = ('60')::u!u32
+add(('10')::u!u64, ('20')::u!u64, ('30')::u!u64) = ('60')::u!u64
+
+# null_input: Nulls propagate from fixed and variadic operands
+add(null::u!u8?, ('2')::u!u8, ('3')::u!u8) = null::u!u8?
+add(('1')::u!u8, null::u!u8?, ('3')::u!u8) = null::u!u8?
+add(('1')::u!u8, ('2')::u!u8, null::u!u8?) = null::u!u8?
+add(('1')::u!u8, ('2')::u!u8, ('3')::u!u8?) = ('6')::u!u8?
+add(('1')::u!u16, ('2')::u!u16, null::u!u16?) = null::u!u16?
+add(('1')::u!u32, ('2')::u!u32, null::u!u32?) = null::u!u32?
+add(('1')::u!u64, ('2')::u!u64, null::u!u64?) = null::u!u64?
+
 # overflow: Examples demonstrating overflow behavior
 add(('200')::u!u8, ('100')::u!u8) [overflow:ERROR] = <!ERROR>
 add(('60000')::u!u16, ('10000')::u!u16) [overflow:ERROR] = <!ERROR>
@@ -14,3 +30,21 @@ add(('4000000000')::u!u32, ('1000000000')::u!u32) [overflow:ERROR] = <!ERROR>
 add(('18446744073709551615')::u!u64, ('1')::u!u64) [overflow:ERROR] = <!ERROR>
 add(('200')::u!u8, ('100')::u!u8) [overflow:SATURATE] = ('255')::u!u8
 add(('200')::u!u8, ('100')::u!u8) [overflow:SILENT] = <!UNDEFINED>
+
+# variadic_overflow: Overflow applies to each left-to-right addition
+add(('200')::u!u8, ('100')::u!u8, ('0')::u!u8) [overflow:SATURATE] = ('255')::u!u8
+add(('200')::u!u8, ('100')::u!u8, ('0')::u!u8) [overflow:ERROR] = <!ERROR>
+add(('200')::u!u8, ('50')::u!u8, ('10')::u!u8) [overflow:ERROR] = <!ERROR>
+add(('200')::u!u8, ('100')::u!u8, ('0')::u!u8) [overflow:SILENT] = <!UNDEFINED>
+add(('65480')::u!u16, ('100')::u!u16, ('0')::u!u16) [overflow:SATURATE] = ('65535')::u!u16
+add(('65480')::u!u16, ('100')::u!u16, ('0')::u!u16) [overflow:ERROR] = <!ERROR>
+add(('65480')::u!u16, ('50')::u!u16, ('10')::u!u16) [overflow:ERROR] = <!ERROR>
+add(('65480')::u!u16, ('100')::u!u16, ('0')::u!u16) [overflow:SILENT] = <!UNDEFINED>
+add(('4294967240')::u!u32, ('100')::u!u32, ('0')::u!u32) [overflow:SATURATE] = ('4294967295')::u!u32
+add(('4294967240')::u!u32, ('100')::u!u32, ('0')::u!u32) [overflow:ERROR] = <!ERROR>
+add(('4294967240')::u!u32, ('50')::u!u32, ('10')::u!u32) [overflow:ERROR] = <!ERROR>
+add(('4294967240')::u!u32, ('100')::u!u32, ('0')::u!u32) [overflow:SILENT] = <!UNDEFINED>
+add(('18446744073709551560')::u!u64, ('100')::u!u64, ('0')::u!u64) [overflow:SATURATE] = ('18446744073709551615')::u!u64
+add(('18446744073709551560')::u!u64, ('100')::u!u64, ('0')::u!u64) [overflow:ERROR] = <!ERROR>
+add(('18446744073709551560')::u!u64, ('50')::u!u64, ('10')::u!u64) [overflow:ERROR] = <!ERROR>
+add(('18446744073709551560')::u!u64, ('100')::u!u64, ('0')::u!u64) [overflow:SILENT] = <!UNDEFINED>

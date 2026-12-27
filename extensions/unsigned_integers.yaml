@@ -33,120 +33,192 @@ types:
 scalar_functions:
   -
     name: "add"
-    description: "Add two unsigned integer values."
+    description: "Add unsigned integer values."
     impls:
-      - args:
+      - description: >-
+          Add two or more u8 values from left to right. Every intermediate
+          result has type u8, and the overflow option applies to each addition.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u8
           - name: y
             value: u!u8
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u8
-      - args:
+      - description: >-
+          Add two or more u16 values from left to right. Every intermediate
+          result has type u16, and the overflow option applies to each addition.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u16
           - name: y
             value: u!u16
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u16
-      - args:
+      - description: >-
+          Add two or more u32 values from left to right. Every intermediate
+          result has type u32, and the overflow option applies to each addition.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u32
           - name: y
             value: u!u32
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u32
-      - args:
+      - description: >-
+          Add two or more u64 values from left to right. Every intermediate
+          result has type u64, and the overflow option applies to each addition.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u64
           - name: y
             value: u!u64
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u64
   -
     name: "subtract"
-    description: "Subtract one unsigned integer value from another."
+    description: "Subtract unsigned integer values."
     impls:
-      - args:
+      - description: >-
+          Subtract two or more u8 values from left to right. Every intermediate
+          result has type u8, and the overflow option applies to each subtraction.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u8
           - name: y
             value: u!u8
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u8
-      - args:
+      - description: >-
+          Subtract two or more u16 values from left to right. Every intermediate
+          result has type u16, and the overflow option applies to each subtraction.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u16
           - name: y
             value: u!u16
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u16
-      - args:
+      - description: >-
+          Subtract two or more u32 values from left to right. Every intermediate
+          result has type u32, and the overflow option applies to each subtraction.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u32
           - name: y
             value: u!u32
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u32
-      - args:
+      - description: >-
+          Subtract two or more u64 values from left to right. Every intermediate
+          result has type u64, and the overflow option applies to each subtraction.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u64
           - name: y
             value: u!u64
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u64
   -
     name: "multiply"
-    description: "Multiply two unsigned integer values."
+    description: "Multiply unsigned integer values."
     impls:
-      - args:
+      - description: >-
+          Multiply two or more u8 values from left to right. Every intermediate
+          result has type u8, and the overflow option applies to each multiplication.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u8
           - name: y
             value: u!u8
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u8
-      - args:
+      - description: >-
+          Multiply two or more u16 values from left to right. Every intermediate
+          result has type u16, and the overflow option applies to each multiplication.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u16
           - name: y
             value: u!u16
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u16
-      - args:
+      - description: >-
+          Multiply two or more u32 values from left to right. Every intermediate
+          result has type u32, and the overflow option applies to each multiplication.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u32
           - name: y
             value: u!u32
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
         return: u!u32
-      - args:
+      - description: >-
+          Multiply two or more u64 values from left to right. Every intermediate
+          result has type u64, and the overflow option applies to each multiplication.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u64
           - name: y
             value: u!u64
+        variadic:
+          min: 1
         options:
           overflow:
             values: [ SILENT, SATURATE, ERROR ]
@@ -154,48 +226,77 @@ scalar_functions:
   -
     name: "divide"
     description: >
-      Divide x by y. Partial values are truncated (i.e. rounded towards 0).
+      Divide values. The following rules apply to each binary division.
+      Partial values are truncated (i.e. rounded towards 0).
       The `on_division_by_zero` option governs behavior in cases where y is 0.
       If either x or y are out of range, behavior will be governed by `on_domain_error`.
     impls:
-      - args:
+      - description: >-
+          Divide two or more u8 values from left to right. Every intermediate
+          result has type u8. Partial values are truncated towards zero,
+          and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u8
           - name: y
             value: u!u8
+        variadic:
+          min: 1
         options:
           on_domain_error:
             values: [ "NULL", ERROR ]
           on_division_by_zero:
             values: [ "NULL", ERROR ]
         return: u!u8
-      - args:
+      - description: >-
+          Divide two or more u16 values from left to right. Every intermediate
+          result has type u16. Partial values are truncated towards zero,
+          and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u16
           - name: y
             value: u!u16
+        variadic:
+          min: 1
         options:
           on_domain_error:
             values: [ "NULL", ERROR ]
           on_division_by_zero:
             values: [ "NULL", ERROR ]
         return: u!u16
-      - args:
+      - description: >-
+          Divide two or more u32 values from left to right. Every intermediate
+          result has type u32. Partial values are truncated towards zero,
+          and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u32
           - name: y
             value: u!u32
+        variadic:
+          min: 1
         options:
           on_domain_error:
             values: [ "NULL", ERROR ]
           on_division_by_zero:
             values: [ "NULL", ERROR ]
         return: u!u32
-      - args:
+      - description: >-
+          Divide two or more u64 values from left to right. Every intermediate
+          result has type u64. Partial values are truncated towards zero,
+          and all options apply to each division.
+          If any argument is null, the result is null.
+        args:
           - name: x
             value: u!u64
           - name: y
             value: u!u64
+        variadic:
+          min: 1
         options:
           on_domain_error:
             values: [ "NULL", ERROR ]

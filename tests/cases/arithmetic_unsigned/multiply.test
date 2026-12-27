@@ -7,6 +7,22 @@ multiply(('200')::u!u16, ('100')::u!u16) = ('20000')::u!u16
 multiply(('300')::u!u32, ('200')::u!u32) = ('60000')::u!u32
 multiply(('80000')::u!u64, ('5000')::u!u64) = ('400000000')::u!u64
 
+# variadic: Multiplication with three or more operands
+multiply(('2')::u!u8, ('3')::u!u8, ('4')::u!u8) = ('24')::u!u8
+multiply(('2')::u!u8, ('3')::u!u8, ('4')::u!u8, ('5')::u!u8) = ('120')::u!u8
+multiply(('2')::u!u16, ('3')::u!u16, ('4')::u!u16, ('5')::u!u16) = ('120')::u!u16
+multiply(('2')::u!u32, ('3')::u!u32, ('4')::u!u32, ('5')::u!u32) = ('120')::u!u32
+multiply(('2')::u!u64, ('3')::u!u64, ('4')::u!u64, ('5')::u!u64) = ('120')::u!u64
+
+# null_input: Nulls propagate from fixed and variadic operands
+multiply(null::u!u8?, ('2')::u!u8, ('3')::u!u8) = null::u!u8?
+multiply(('1')::u!u8, null::u!u8?, ('3')::u!u8) = null::u!u8?
+multiply(('1')::u!u8, ('2')::u!u8, null::u!u8?) = null::u!u8?
+multiply(('1')::u!u8, ('2')::u!u8, ('3')::u!u8?) = ('6')::u!u8?
+multiply(('1')::u!u16, ('2')::u!u16, null::u!u16?) = null::u!u16?
+multiply(('1')::u!u32, ('2')::u!u32, null::u!u32?) = null::u!u32?
+multiply(('1')::u!u64, ('2')::u!u64, null::u!u64?) = null::u!u64?
+
 # overflow: Examples demonstrating overflow behavior
 multiply(('200')::u!u8, ('2')::u!u8) [overflow:ERROR] = <!ERROR>
 multiply(('40000')::u!u16, ('2')::u!u16) [overflow:ERROR] = <!ERROR>
@@ -14,3 +30,29 @@ multiply(('3000000000')::u!u32, ('2')::u!u32) [overflow:ERROR] = <!ERROR>
 multiply(('10000000000000000000')::u!u64, ('2')::u!u64) [overflow:ERROR] = <!ERROR>
 multiply(('200')::u!u8, ('2')::u!u8) [overflow:SATURATE] = ('255')::u!u8
 multiply(('200')::u!u8, ('2')::u!u8) [overflow:SILENT] = <!UNDEFINED>
+
+# variadic_overflow: Overflow applies to each left-to-right multiplication
+multiply(('20')::u!u8, ('5')::u!u8, ('3')::u!u8) [overflow:SATURATE] = ('255')::u!u8
+multiply(('200')::u!u8, ('2')::u!u8, ('0')::u!u8) [overflow:SATURATE] = ('0')::u!u8
+multiply(('200')::u!u8, ('2')::u!u8, ('0')::u!u8) [overflow:ERROR] = <!ERROR>
+multiply(('20')::u!u8, ('5')::u!u8, ('3')::u!u8) [overflow:ERROR] = <!ERROR>
+multiply(('0')::u!u8, ('200')::u!u8, ('2')::u!u8) [overflow:ERROR] = ('0')::u!u8
+multiply(('200')::u!u8, ('2')::u!u8, ('0')::u!u8) [overflow:SILENT] = <!UNDEFINED>
+multiply(('21845')::u!u16, ('2')::u!u16, ('2')::u!u16) [overflow:SATURATE] = ('65535')::u!u16
+multiply(('65480')::u!u16, ('2')::u!u16, ('0')::u!u16) [overflow:SATURATE] = ('0')::u!u16
+multiply(('65480')::u!u16, ('2')::u!u16, ('0')::u!u16) [overflow:ERROR] = <!ERROR>
+multiply(('21845')::u!u16, ('2')::u!u16, ('2')::u!u16) [overflow:ERROR] = <!ERROR>
+multiply(('0')::u!u16, ('65480')::u!u16, ('2')::u!u16) [overflow:ERROR] = ('0')::u!u16
+multiply(('65480')::u!u16, ('2')::u!u16, ('0')::u!u16) [overflow:SILENT] = <!UNDEFINED>
+multiply(('1431655765')::u!u32, ('2')::u!u32, ('2')::u!u32) [overflow:SATURATE] = ('4294967295')::u!u32
+multiply(('4294967240')::u!u32, ('2')::u!u32, ('0')::u!u32) [overflow:SATURATE] = ('0')::u!u32
+multiply(('4294967240')::u!u32, ('2')::u!u32, ('0')::u!u32) [overflow:ERROR] = <!ERROR>
+multiply(('1431655765')::u!u32, ('2')::u!u32, ('2')::u!u32) [overflow:ERROR] = <!ERROR>
+multiply(('0')::u!u32, ('4294967240')::u!u32, ('2')::u!u32) [overflow:ERROR] = ('0')::u!u32
+multiply(('4294967240')::u!u32, ('2')::u!u32, ('0')::u!u32) [overflow:SILENT] = <!UNDEFINED>
+multiply(('6148914691236517205')::u!u64, ('2')::u!u64, ('2')::u!u64) [overflow:SATURATE] = ('18446744073709551615')::u!u64
+multiply(('18446744073709551560')::u!u64, ('2')::u!u64, ('0')::u!u64) [overflow:SATURATE] = ('0')::u!u64
+multiply(('18446744073709551560')::u!u64, ('2')::u!u64, ('0')::u!u64) [overflow:ERROR] = <!ERROR>
+multiply(('6148914691236517205')::u!u64, ('2')::u!u64, ('2')::u!u64) [overflow:ERROR] = <!ERROR>
+multiply(('0')::u!u64, ('18446744073709551560')::u!u64, ('2')::u!u64) [overflow:ERROR] = ('0')::u!u64
+multiply(('18446744073709551560')::u!u64, ('2')::u!u64, ('0')::u!u64) [overflow:SILENT] = <!UNDEFINED>

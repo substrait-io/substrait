@@ -7,6 +7,34 @@ add(100::i16, 100::i16) = 200::i16
 add(30000::i32, 30000::i32) = 60000::i32
 add(2000000000::i64, 2000000000::i64) = 4000000000::i64
 
+# variadic: Addition with three or more operands
+add(10::i8, 20::i8, 30::i8) = 60::i8
+add(1::i8, 2::i8, 3::i8, 4::i8) = 10::i8
+add(10::i16, 20::i16, 30::i16) = 60::i16
+add(10::i32, 20::i32, 30::i32) = 60::i32
+add(10::i64, 20::i64, 30::i64) = 60::i64
+add(1.5::fp32, 2.5::fp32, 3.0::fp32) = 7.0::fp32
+add(1.5::fp32, 2.5::fp32, 3.0::fp32, 4.0::fp32) = 11.0::fp32
+add(1.5::fp64, 2.5::fp64, 3.0::fp64) = 7.0::fp64
+add(1.5::fp64, 2.5::fp64, 3.0::fp64, 4.0::fp64) = 11.0::fp64
+
+# null_input: Nulls propagate from fixed and variadic operands
+add(null::i8?, 2::i8, 3::i8) = null::i8?
+add(1::i8, null::i8?, 3::i8) = null::i8?
+add(1::i8, 2::i8, null::i8?) = null::i8?
+add(1::i8, 2::i8, 3::i8?) = 6::i8?
+add(1::i16, 2::i16, null::i16?) = null::i16?
+add(1::i32, 2::i32, null::i32?) = null::i32?
+add(1::i64, 2::i64, null::i64?) = null::i64?
+add(null::fp32?, 2.0::fp32, 3.0::fp32) = null::fp32?
+add(1.0::fp32, null::fp32?, 3.0::fp32) = null::fp32?
+add(1.0::fp32, 2.0::fp32, null::fp32?) = null::fp32?
+add(1.0::fp32, 2.0::fp32, 3.0::fp32?) = 6.0::fp32?
+add(null::fp64?, 2.0::fp64, 3.0::fp64) = null::fp64?
+add(1.0::fp64, null::fp64?, 3.0::fp64) = null::fp64?
+add(1.0::fp64, 2.0::fp64, null::fp64?) = null::fp64?
+add(1.0::fp64, 2.0::fp64, 3.0::fp64?) = 6.0::fp64?
+
 # overflow: Examples demonstrating overflow behavior
 add(120::i8, 10::i8) [overflow:ERROR] = <!ERROR>
 add(30000::i16, 30000::i16) [overflow:ERROR] = <!ERROR>
@@ -16,9 +44,47 @@ add(120::i8, 10::i8) [overflow:SATURATE] = 127::i8
 add(-120::i8, -10::i8) [overflow:SATURATE] = -128::i8
 add(120::i8, 10::i8) [overflow:SILENT] = <!UNDEFINED>
 
+# variadic_overflow: Overflow applies to each left-to-right addition
+add(120::i8, 10::i8, -10::i8) [overflow:SATURATE] = 117::i8
+add(-120::i8, -10::i8, 10::i8) [overflow:SATURATE] = -118::i8
+add(120::i8, 10::i8, -10::i8) [overflow:ERROR] = <!ERROR>
+add(120::i8, 5::i8, 10::i8) [overflow:ERROR] = <!ERROR>
+add(120::i8, 10::i8, -10::i8) [overflow:SILENT] = <!UNDEFINED>
+add(32760::i16, 10::i16, -10::i16) [overflow:SATURATE] = 32757::i16
+add(-32760::i16, -10::i16, 10::i16) [overflow:SATURATE] = -32758::i16
+add(32760::i16, 10::i16, -10::i16) [overflow:ERROR] = <!ERROR>
+add(32760::i16, 5::i16, 10::i16) [overflow:ERROR] = <!ERROR>
+add(32760::i16, 10::i16, -10::i16) [overflow:SILENT] = <!UNDEFINED>
+add(2147483640::i32, 10::i32, -10::i32) [overflow:SATURATE] = 2147483637::i32
+add(-2147483640::i32, -10::i32, 10::i32) [overflow:SATURATE] = -2147483638::i32
+add(2147483640::i32, 10::i32, -10::i32) [overflow:ERROR] = <!ERROR>
+add(2147483640::i32, 5::i32, 10::i32) [overflow:ERROR] = <!ERROR>
+add(2147483640::i32, 10::i32, -10::i32) [overflow:SILENT] = <!UNDEFINED>
+add(9223372036854775800::i64, 10::i64, -10::i64) [overflow:SATURATE] = 9223372036854775797::i64
+add(-9223372036854775800::i64, -10::i64, 10::i64) [overflow:SATURATE] = -9223372036854775798::i64
+add(9223372036854775800::i64, 10::i64, -10::i64) [overflow:ERROR] = <!ERROR>
+add(9223372036854775800::i64, 5::i64, 10::i64) [overflow:ERROR] = <!ERROR>
+add(9223372036854775800::i64, 10::i64, -10::i64) [overflow:SILENT] = <!UNDEFINED>
+
+# variadic_rounding: Rounding applies to each left-to-right addition
+add(16777216.0::fp32, 1.0::fp32, -16777214.0::fp32) [rounding:TIE_TO_EVEN] = 2.0::fp32
+add(16777216.0::fp32, 1.0::fp32, -16777214.0::fp32) [rounding:TIE_AWAY_FROM_ZERO] = 4.0::fp32
+add(16777216.0::fp32, 1.0::fp32, -16777214.0::fp32) [rounding:TRUNCATE] = 2.0::fp32
+add(16777216.0::fp32, 1.0::fp32, -16777214.0::fp32) [rounding:CEILING] = 4.0::fp32
+add(16777216.0::fp32, 1.0::fp32, -16777214.0::fp32) [rounding:FLOOR] = 2.0::fp32
+add(9007199254740992.0::fp64, 1.0::fp64, -9007199254740990.0::fp64) [rounding:TIE_TO_EVEN] = 2.0::fp64
+add(9007199254740992.0::fp64, 1.0::fp64, -9007199254740990.0::fp64) [rounding:TIE_AWAY_FROM_ZERO] = 4.0::fp64
+add(9007199254740992.0::fp64, 1.0::fp64, -9007199254740990.0::fp64) [rounding:TRUNCATE] = 2.0::fp64
+add(9007199254740992.0::fp64, 1.0::fp64, -9007199254740990.0::fp64) [rounding:CEILING] = 4.0::fp64
+add(9007199254740992.0::fp64, 1.0::fp64, -9007199254740990.0::fp64) [rounding:FLOOR] = 2.0::fp64
+
 # floating_exception: Examples demonstrating exceptional floating point cases
 add(1.5e+308::fp64, 1.5e+308::fp64) = inf::fp64
 add(-1.5e+308::fp64, -1.5e+308::fp64) = -inf::fp64
+add(3e38::fp32, 3e38::fp32, -3e38::fp32) [rounding:TIE_TO_EVEN] = inf::fp32
+add(inf::fp32, -inf::fp32, 1.0::fp32) = nan::fp32
+add(1.5e308::fp64, 1.5e308::fp64, -1.5e308::fp64) [rounding:TIE_TO_EVEN] = inf::fp64
+add(inf::fp64, -inf::fp64, 1.0::fp64) = nan::fp64
 
 # rounding: Examples demonstrating floating point rounding behavior
 add(4.5::fp32, 2.5000007152557373046875::fp32) [rounding:TIE_TO_EVEN] = 7.00000095367431640625::fp32
