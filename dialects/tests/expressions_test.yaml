@@ -19,6 +19,7 @@ supported_expressions:
   - LAMBDA
   - expression: LAMBDA_INVOCATION
   - expression: NAMED_LAMBDA_REFERENCE
+    supports_recursion: true
   - expression: EXECUTION_CONTEXT_VARIABLE
     variable_types:
       - CURRENT_DATE
