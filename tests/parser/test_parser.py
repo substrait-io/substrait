@@ -8,7 +8,12 @@ from tests.helpers import (
     parse_string,
 )
 from tests.parser import ParseError, parse_one_file
-from tests.parser.nodes import AggregateArgument, CaseLiteral, FuncCallArg
+from tests.parser.nodes import (
+    AggregateArgument,
+    CaseLiteral,
+    FuncCallArg,
+    SubstraitError,
+)
 
 
 def test_parse_basic_example():
@@ -788,6 +793,62 @@ def test_parse_various_scalar_func_argument_types(input_func_test):
     )
     test_file = parse_string(header + input_func_test + "\n")
     assert len(test_file.testcases) == 1
+
+
+@pytest.mark.parametrize(
+    "make_header, input_func_test, expected_options",
+    [
+        (make_scalar_header, "add(1::i8, 2::i8) = 3::i8", {}),
+        (
+            make_scalar_header,
+            "divide(5::i64, 0::i64) [on_division_by_zero:LIMIT] = inf::fp64",
+            {"on_division_by_zero": "LIMIT"},
+        ),
+        (
+            make_scalar_header,
+            "divide(5::fp64, 0::fp64) [rounding:TIE_TO_EVEN, on_division_by_zero:NAN] = nan::fp64",
+            {"rounding": "TIE_TO_EVEN", "on_division_by_zero": "NAN"},
+        ),
+        (
+            make_aggregate_test_header,
+            "sum((1, 2)::i8) [overflow:SATURATE] = 3::i64",
+            {"overflow": "SATURATE"},
+        ),
+        (
+            make_window_test_header,
+            "DEFINE f1(i32) = ((1), (2))\n"
+            "lag(col0) OVER f1 [null_handling:IGNORE_NULLS] = (null, 1)::i32?",
+            {"null_handling": "IGNORE_NULLS"},
+        ),
+    ],
+)
+def test_parse_func_options(make_header, input_func_test, expected_options):
+    header = make_header("v1.0", "extension:io.substrait:functions_arithmetic")
+    test_file = parse_string(header + "# basic\n" + input_func_test + "\n")
+    assert len(test_file.testcases) == 1
+    assert test_file.testcases[0].options == expected_options
+
+
+@pytest.mark.parametrize(
+    "make_header, func_call",
+    [
+        (make_scalar_header, "add(120::i8, 10::i8) [overflow:ERROR]"),
+        (make_aggregate_test_header, "sum((1, 2)::i8) [overflow:ERROR]"),
+        (
+            make_window_test_header,
+            "DEFINE f1(i32) = ((1), (2))\nntile(0::i32) OVER f1",
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "result, expected_error",
+    [("<!ERROR>", "error"), ("<!UNDEFINED>", "undefined")],
+)
+def test_parse_error_results(make_header, func_call, result, expected_error):
+    header = make_header("v1.0", "extension:io.substrait:functions_arithmetic")
+    test_file = parse_string(header + f"# basic\n{func_call} = {result}\n")
+    assert len(test_file.testcases) == 1
+    assert test_file.testcases[0].result == SubstraitError(expected_error)
 
 
 @pytest.mark.parametrize(
