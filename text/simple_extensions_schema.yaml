@@ -213,7 +213,8 @@ $defs:
     type: string
     enum: [NONE, ONE, MANY]
   maxset:
-    type: number
+    type: integer
+    minimum: 0
   ordered:
     type: boolean
   coreSemanticVersionString:
