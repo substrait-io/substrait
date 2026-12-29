@@ -84,6 +84,15 @@ def test_validate_lambda_invocations():
         )
 
 
+def test_validate_plans():
+    """Validate complete plan examples."""
+    examples_dir = Path("site/examples/proto-textformat/plan")
+    example_files = sorted(examples_dir.glob("*.textproto"))
+    assert example_files, "No plan examples found"
+    for textproto_file in example_files:
+        validate_example(textproto_file.read_text(), plan_pb2.Plan)
+
+
 def test_validate_named_lambdas():
     """Validate named lambda examples."""
     examples_dir = Path("site/examples/proto-textformat/named_lambda")

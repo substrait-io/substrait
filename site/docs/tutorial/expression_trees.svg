@@ -11,8 +11,8 @@
   <g transform="translate(20, 20)">
     <text x="305" y="15" font-size="20" text-anchor="middle" font-weight="bold">
       <tspan fill="rebeccapurple">INDEX_IN(</tspan>
-      <tspan fill="steelblue">categories</tspan>,
-      <tspan fill="forestgreen">"Computers"</tspan>
+      <tspan fill="forestgreen">'Computers'</tspan>,
+      <tspan fill="steelblue">categories</tspan>
       <tspan fill="rebeccapurple">)</tspan>
       <tspan fill="rebeccapurple">IS NULL</tspan>
     </text>
@@ -34,18 +34,18 @@
       <path d="M 80 30 c 0 30, 100 20, 100 40" class="edge" fill="transparent"/>
     </g>
 
-    <g transform="translate(125, 200)">
+    <g transform="translate(115, 200)">
+      <rect width="180" height="30" x="0" y="0" class="node" fill="#eee" />
+      <rect width="80" height="30" x="0" y="0" class="node" fill="forestgreen" />
+      <text class="node light" x="40" y="20">Literal</text>
+      <text class="node" x="130" y="20">'Computers'</text>
+    </g>
+
+    <g transform="translate(325, 200)">
       <rect width="160" height="30" x="0" y="0" class="node" fill="#eee" />
       <rect width="80" height="30" x="0" y="0" class="node" fill="steelblue" />
       <text class="node light" x="40" y="20">Field Ref</text>
       <text class="node" x="120" y="20">categories</text>
-    </g>
-
-    <g transform="translate(325, 200)">
-      <rect width="180" height="30" x="0" y="0" class="node" fill="#eee" />
-      <rect width="80" height="30" x="0" y="0" class="node" fill="forestgreen" />
-      <text class="node light" x="40" y="20">Literal</text>
-      <text class="node" x="130" y="20">"Computers"</text>
     </g>
 
   </g>

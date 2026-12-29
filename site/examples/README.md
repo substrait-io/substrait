@@ -42,3 +42,10 @@ Use the pymdownx.snippets syntax to include example files:
 ````
 
 The snippet will be rendered with syntax highlighting and the actual file content.
+
+To include part of a file, use a named region, such as
+`--8<-- "examples/proto-textformat/plan/tutorial_plan.textproto:orders-schema"`.
+The source file marks its boundaries with comment lines containing
+`--8<-- [start:orders-schema]` and `--8<-- [end:orders-schema]`. Region markers
+are omitted from the rendered example, and extracted regions are dedented.
+The site build fails if a referenced file or region cannot be found.
