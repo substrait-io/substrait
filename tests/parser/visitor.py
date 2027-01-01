@@ -54,8 +54,9 @@ class TestCaseVisitor(FuncTestCaseParserVisitor):
         self, ctx: FuncTestCaseParser.TestGroupDescriptionContext
     ):
         if ctx:
-            group = ctx.DescriptionLine().getText().strip("#").strip()
-            return CaseGroup(group, "")
+            text = ctx.DescriptionLine().getText().strip("#").strip()
+            name, _, description = text.partition(":")
+            return CaseGroup(name.strip(), description.strip())
         else:
             return CaseGroup("", "")
 

@@ -8,7 +8,7 @@ from tests.helpers import (
     parse_string,
 )
 from tests.parser import ParseError, parse_one_file
-from tests.parser.nodes import AggregateArgument, CaseLiteral, FuncCallArg
+from tests.parser.nodes import AggregateArgument, CaseGroup, CaseLiteral, FuncCallArg
 
 
 def test_parse_basic_example():
@@ -24,6 +24,20 @@ add(120::i8, 10::i8) [overflow:ERROR] = <!ERROR>
 
     test_file = parse_string(header + tests)
     assert len(test_file.testcases) == 4
+
+
+@pytest.mark.parametrize(
+    "comment, expected",
+    [
+        ("# basic", CaseGroup("basic", "")),
+        ("# basic: Basic examples", CaseGroup("basic", "Basic examples")),
+        ("# a: b: c", CaseGroup("a", "b: c")),
+    ],
+)
+def test_parse_group_description(comment, expected):
+    header = make_scalar_header("v1.0", "extension:io.substrait:functions_arithmetic")
+    test_file = parse_string(f"{header}{comment}\nadd(1::i8, 2::i8) = 3::i8\n")
+    assert test_file.testcases[0].group == expected
 
 
 def test_parse_func_call_arg():
